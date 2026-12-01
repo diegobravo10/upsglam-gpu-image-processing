@@ -1,0 +1,45 @@
+server:
+  port: ${BACKEND_PORT:8080}
+
+spring:
+  application:
+    name: upsglam-backend
+  r2dbc:
+    url: ${SUPABASE_DB_URL:r2dbc:postgresql://localhost:5432/postgres?schema=public}
+    username: ${SUPABASE_DB_USER:postgres}
+    password: ${SUPABASE_DB_PASSWORD:postgres}
+    pool:
+      enabled: true
+      initial-size: 2
+      max-size: 10
+  codec:
+    max-in-memory-size: 32MB
+
+upsglam:
+  supabase:
+    url: ${SUPABASE_URL:}
+    anon-key: ${SUPABASE_ANON_KEY:}
+    service-role-key: ${SUPABASE_SERVICE_ROLE_KEY:}
+    jwt-secret: ${SUPABASE_JWT_SECRET:}
+    jwks-uri: ${SUPABASE_JWKS_URI:}
+    originals-bucket: ${SUPABASE_ORIGINALS_BUCKET:originals}
+    processed-bucket: ${SUPABASE_PROCESSED_BUCKET:processed}
+    signed-url-ttl: ${SUPABASE_SIGNED_URL_TTL:3600}
+  gpu:
+    base-url: ${GPU_SERVICE_URL:http://localhost:8000}
+    timeout-ms: ${GPU_TIMEOUT_MS:120000}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+
+logging:
+  level:
+    ec.edu.ups.upsglam: INFO

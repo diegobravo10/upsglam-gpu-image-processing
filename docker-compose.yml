@@ -20,6 +20,14 @@ services:
     # Puerto publicado solo para pruebas directas; el backend usa http://gpu-service:8000
     ports:
       - "${GPU_SERVICE_PORT:-8000}:8000"
+    healthcheck:
+      # Comprueba que el servicio esté escuchando (no exige GPU, para poder
+      # arrancar el backend y reportar el diagnóstico de GPU si falta).
+      test: ["CMD", "python", "-c", "import socket,sys; s=socket.create_connection(('127.0.0.1',8000),3); s.close(); sys.exit(0)"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 180s
     deploy:
       resources:
         reservations:
@@ -29,10 +37,34 @@ services:
               capabilities: [gpu]
     networks: [upsglam-net]
 
-  # backend:   (Etapa 4) Spring WebFlux; GPU_SERVICE_URL=http://gpu-service:8000
-  #   depends_on:
-  #     gpu-service:
-  #       condition: service_healthy
+  backend:
+    build: ./backend
+    image: upsglam/backend:1.0
+    container_name: upsglam-backend
+    restart: unless-stopped
+    environment:
+      BACKEND_PORT: 8080
+      # --- Supabase (externo) ---
+      SUPABASE_URL: ${SUPABASE_URL}
+      SUPABASE_ANON_KEY: ${SUPABASE_ANON_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+      SUPABASE_JWT_SECRET: ${SUPABASE_JWT_SECRET:-}
+      SUPABASE_JWKS_URI: ${SUPABASE_JWKS_URI:-}
+      SUPABASE_DB_URL: ${SUPABASE_DB_URL}
+      SUPABASE_DB_USER: ${SUPABASE_DB_USER}
+      SUPABASE_DB_PASSWORD: ${SUPABASE_DB_PASSWORD}
+      SUPABASE_ORIGINALS_BUCKET: ${SUPABASE_ORIGINALS_BUCKET:-originals}
+      SUPABASE_PROCESSED_BUCKET: ${SUPABASE_PROCESSED_BUCKET:-processed}
+      SUPABASE_SIGNED_URL_TTL: ${SUPABASE_SIGNED_URL_TTL:-3600}
+      # --- Servicio GPU (por nombre de servicio, nunca localhost) ---
+      GPU_SERVICE_URL: http://gpu-service:8000
+      GPU_TIMEOUT_MS: ${GPU_TIMEOUT_MS:-120000}
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    depends_on:
+      gpu-service:
+        condition: service_healthy
+    networks: [upsglam-net]
 
 networks:
   upsglam-net:
