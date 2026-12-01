@@ -3,6 +3,7 @@ package ec.edu.ups.upsglam.service;
 import ec.edu.ups.upsglam.config.AppProperties;
 import ec.edu.ups.upsglam.domain.Rows;
 import ec.edu.ups.upsglam.dto.Dtos;
+import ec.edu.ups.upsglam.dto.MissionDtos;
 import ec.edu.ups.upsglam.repository.CommentRepository;
 import ec.edu.ups.upsglam.repository.LikeRepository;
 import ec.edu.ups.upsglam.repository.PostRepository;
@@ -24,15 +25,18 @@ public class PostService {
     private final ProcessingRepository processing;
     private final StorageService storage;
     private final AppProperties props;
+    private final MissionService missions;
 
     public PostService(PostRepository posts, CommentRepository comments, LikeRepository likes,
-                       ProcessingRepository processing, StorageService storage, AppProperties props) {
+                       ProcessingRepository processing, StorageService storage, AppProperties props,
+                       MissionService missions) {
         this.posts = posts;
         this.comments = comments;
         this.likes = likes;
         this.processing = processing;
         this.storage = storage;
         this.props = props;
+        this.missions = missions;
     }
 
     // ------------------------------------------------------------------ publicaciones
@@ -45,6 +49,8 @@ public class PostService {
             UUID processingId = parseUuid(request.processingId(), "processingId");
             String visibility = normalizeVisibility(request.visibility());
             String caption = request.caption();
+            UUID missionId = request.missionId() == null || request.missionId().isBlank()
+                    ? null : parseUuid(request.missionId(), "missionId");
             if (caption != null && caption.length() > 2000) {
                 return Mono.error(new ApiException(HttpStatus.UNPROCESSABLE_ENTITY, "INVALID_BODY",
                         "caption excede 2000 caracteres"));
@@ -57,15 +63,41 @@ public class PostService {
                             return Mono.error(new ApiException(HttpStatus.CONFLICT, "RESULT_NOT_READY",
                                     "La imagen aún no está procesada (estado " + proc.status() + ")"));
                         }
-                        return posts.insert(userId, processingId, caption, proc.resultPath(), visibility);
-                    })
-                    .flatMap(postId -> posts.findById(postId, userId))
-                    .flatMap(this::toDto);
+                        if (missionId == null) {
+                            return posts.insert(userId, processingId, caption, proc.resultPath(), visibility, null)
+                                    .flatMap(postId -> posts.findById(postId, userId))
+                                    .flatMap(this::toDto);
+                        }
+                        // Misión: validar antes de publicar, publicar asociada y otorgar XP (atómico en la BD)
+                        return missions.checkEligible(userId, missionId, proc.filterCode())
+                                .flatMap(mission -> posts.insert(userId, processingId, caption, proc.resultPath(),
+                                                visibility, missionId)
+                                        .flatMap(postId -> missions.complete(userId, mission, postId)
+                                                .flatMap(reward -> posts.findById(postId, userId)
+                                                        .flatMap(this::toDto)
+                                                        .map(dto -> withReward(dto, reward)))));
+                    });
         });
     }
 
     public Flux<Dtos.PostDto> feed(UUID userId, int limit, int offset) {
         return posts.feed(userId, clampLimit(limit), Math.max(offset, 0)).concatMap(this::toDto);
+    }
+
+    public Flux<Dtos.PostDto> explore(UUID userId, int limit, int offset) {
+        return posts.explore(userId, clampLimit(limit), Math.max(offset, 0)).concatMap(this::toDto);
+    }
+
+    public Flux<Dtos.PostDto> saved(UUID userId, int limit, int offset) {
+        return posts.saved(userId, clampLimit(limit), Math.max(offset, 0)).concatMap(this::toDto);
+    }
+
+    public Mono<Void> save(UUID userId, UUID postId) {
+        return requireVisible(postId, userId).then(posts.save(postId, userId)).then();
+    }
+
+    public Mono<Void> unsave(UUID userId, UUID postId) {
+        return posts.unsave(postId, userId).then();
     }
 
     public Flux<Dtos.PostDto> byUser(UUID userId, UUID authorId, int limit, int offset) {
@@ -157,8 +189,26 @@ public class PostService {
                 .map(url -> new Dtos.PostDto(
                         row.id(), row.userId(), row.processingId(), row.caption(), row.imagePath(), url,
                         row.visibility(), row.likeCount(), row.commentCount(), row.likedByMe(),
-                        row.createdAt(), new Dtos.AuthorDto(
-                        row.authorUsername(), row.authorDisplayName(), row.authorAvatarUrl())));
+                        row.savedByMe(), row.followingAuthor(), row.createdAt(), new Dtos.AuthorDto(
+                        row.authorUsername(), row.authorDisplayName(), row.authorAvatarUrl()),
+                        gpuDto(row.gpu()),
+                        row.missionId() == null ? null
+                                : new MissionDtos.MissionTagDto(row.missionId(), row.missionTitle(), row.missionIcon()),
+                        null));
+    }
+
+    private static Dtos.PostDto withReward(Dtos.PostDto p, MissionDtos.RewardDto reward) {
+        return new Dtos.PostDto(p.id(), p.userId(), p.processingId(), p.caption(), p.imagePath(), p.imageUrl(),
+                p.visibility(), p.likeCount(), p.commentCount(), p.likedByMe(), p.savedByMe(),
+                p.followingAuthor(), p.createdAt(), p.author(), p.gpu(), p.mission(), reward);
+    }
+
+    public static Dtos.GpuDto gpuDto(Rows.GpuTrace g) {
+        if (g == null) {
+            return null;
+        }
+        return new Dtos.GpuDto(g.filter(), g.filterName(), g.width(), g.height(), g.block(), g.grid(),
+                g.kernelLaunches(), g.totalThreads(), g.gpuTimeMs(), g.h2dMs(), g.d2hMs(), g.launches());
     }
 
     private Dtos.CommentDto toCommentDto(Rows.CommentRow row) {

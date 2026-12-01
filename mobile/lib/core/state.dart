@@ -95,34 +95,105 @@ final profileProvider = FutureProvider<Profile>(
   (ref) => ref.watch(apiProvider).me(),
 );
 
-/// Suscripción única a los cambios de `posts`, `comments` y `likes`.
-/// Se observa desde [HomeShell] para que permanecemos activa mientras la app esté abierta.
+/// Publicaciones del usuario autenticado (cuadrícula del perfil).
+final myPostsProvider = FutureProvider<List<Post>>((ref) {
+  final id = ref.watch(authProvider)?.user.id;
+  if (id == null) return Future.value(const <Post>[]);
+  return ref.watch(apiProvider).postsByUser(id);
+});
+
+/// Pestaña activa: 0 inicio · 1 mensajes · 2 buscar · 3 misiones · 4 perfil.
+final tabProvider = StateProvider<int>((ref) => 0);
+
+/// Filtro preseleccionado al abrir "Crear" (reservado para accesos directos).
+final selectedFilterProvider = StateProvider<String?>((ref) => null);
+
+/// Id del usuario autenticado.
+final myIdProvider = Provider<String?>((ref) => ref.watch(authProvider)?.user.id);
+
+// ------------------------------------------------------------------ social
+final missionsProvider = FutureProvider<MissionBoard>((ref) => ref.watch(apiProvider).missions());
+
+final exploreProvider = FutureProvider<List<Post>>((ref) => ref.watch(apiProvider).explore());
+
+final savedProvider = FutureProvider<List<Post>>((ref) => ref.watch(apiProvider).saved());
+
+final storiesProvider = FutureProvider<List<StoryGroup>>((ref) => ref.watch(apiProvider).stories());
+
+final activityProvider = FutureProvider<List<Activity>>((ref) => ref.watch(apiProvider).activity());
+
+final chatsProvider = FutureProvider<List<Chat>>((ref) => ref.watch(apiProvider).chats());
+
+final messagesProvider = FutureProvider.family<List<Message>, String>(
+  (ref, chatId) => ref.watch(apiProvider).messages(chatId),
+);
+
+final userProfileProvider = FutureProvider.family<UserProfile, String>(
+  (ref, id) => ref.watch(apiProvider).user(id),
+);
+
+final userPostsProvider = FutureProvider.family<List<Post>, String>(
+  (ref, id) => ref.watch(apiProvider).postsByUser(id),
+);
+
+final userSearchProvider = FutureProvider.family<List<UserSummary>, String>(
+  (ref, q) => ref.watch(apiProvider).searchUsers(q),
+);
+
+/// Cantidad de chats con mensajes sin leer (punto en el ícono de mensajes).
+final unreadChatsProvider = Provider<int>((ref) {
+  final chats = ref.watch(chatsProvider).valueOrNull ?? const <Chat>[];
+  return chats.where((c) => c.unread).length;
+});
+
+/// Refresca todo lo relacionado con seguir/dejar de seguir.
+void invalidateSocial(WidgetRef ref) {
+  ref.invalidate(feedProvider);
+  ref.invalidate(storiesProvider);
+  ref.invalidate(userProfileProvider);
+  ref.invalidate(userSearchProvider);
+  ref.invalidate(exploreProvider);
+}
+
+/// Una sola suscripción Realtime mientras la app está abierta: publicaciones, likes,
+/// comentarios, seguidores, historias y mensajes (RLS limita los mensajes a mis chats).
 final realtimeProvider = Provider<bool>((ref) {
   final client = ref.watch(supabaseProvider);
   final channel = client.channel('upsglam-stream');
-  channel
-    ..onPostgresChanges(
-      event: PostgresChangeEvent.all,
-      schema: 'public',
-      table: 'posts',
-      callback: (_) => ref.invalidate(feedProvider),
-    )
-    ..onPostgresChanges(
-      event: PostgresChangeEvent.all,
-      schema: 'public',
-      table: 'comments',
-      callback: (_) {
-        ref.invalidate(commentsProvider);
-        ref.invalidate(feedProvider);
-      },
-    )
-    ..onPostgresChanges(
-      event: PostgresChangeEvent.all,
-      schema: 'public',
-      table: 'likes',
-      callback: (_) => ref.invalidate(feedProvider),
-    )
-    ..subscribe();
+  void on(String table, void Function() action) => channel.onPostgresChanges(
+        event: PostgresChangeEvent.all,
+        schema: 'public',
+        table: table,
+        callback: (_) => action(),
+      );
+  on('posts', () {
+    ref.invalidate(feedProvider);
+    ref.invalidate(exploreProvider);
+  });
+  on('comments', () {
+    ref.invalidate(commentsProvider);
+    ref.invalidate(feedProvider);
+    ref.invalidate(postProvider);
+    ref.invalidate(activityProvider);
+  });
+  on('likes', () {
+    ref.invalidate(feedProvider);
+    ref.invalidate(postProvider);
+    ref.invalidate(myPostsProvider);
+    ref.invalidate(activityProvider);
+  });
+  on('follows', () {
+    ref.invalidate(userProfileProvider);
+    ref.invalidate(activityProvider);
+    ref.invalidate(feedProvider);
+    ref.invalidate(storiesProvider);
+  });
+  on('stories', () => ref.invalidate(storiesProvider));
+  on('messages', () {
+    ref.invalidate(chatsProvider);
+    ref.invalidate(messagesProvider);
+  });
+  channel.subscribe();
   ref.onDispose(() => client.removeChannel(channel));
   return true;
 });

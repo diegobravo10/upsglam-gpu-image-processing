@@ -64,7 +64,7 @@ public class ProcessingRepository {
                                Long totalThreads, BigDecimal gpuTimeMs, BigDecimal h2dMs,
                                BigDecimal d2hMs, String launchDetailsJson, String timingsJson,
                                String extraJson) {
-        return db.sql("""
+        DatabaseClient.GenericExecuteSpec spec = db.sql("""
                         update public.processing_requests set
                             status = 'DONE',
                             result_path = :result_path,
@@ -86,23 +86,24 @@ public class ProcessingRepository {
                             finished_at = now()
                         where id = :id
                         """)
-                .bind("id", id)
-                .bind("result_path", resultPath)
-                .bind("result_content_type", resultContentType)
-                .bind("input_format", inputFormat)
-                .bind("width", width)
-                .bind("height", height)
-                .bind("block", blockJson)
-                .bind("grid", gridJson)
-                .bind("kernel_launches", kernelLaunches)
-                .bind("total_threads", totalThreads)
-                .bind("gpu_time_ms", gpuTimeMs)
-                .bind("h2d_ms", h2dMs)
-                .bind("d2h_ms", d2hMs)
-                .bind("launch_details", launchDetailsJson)
-                .bind("timings", timingsJson)
-                .bind("extra", extraJson)
-                .fetch().rowsUpdated().then();
+                .bind("id", id);
+        // Las métricas pueden faltar (p. ej. resultado sin extra): R2DBC exige bindNull para nulos.
+        spec = Binds.opt(spec, "result_path", resultPath, String.class);
+        spec = Binds.opt(spec, "result_content_type", resultContentType, String.class);
+        spec = Binds.opt(spec, "input_format", inputFormat, String.class);
+        spec = Binds.opt(spec, "width", width, Integer.class);
+        spec = Binds.opt(spec, "height", height, Integer.class);
+        spec = Binds.opt(spec, "block", blockJson, String.class);
+        spec = Binds.opt(spec, "grid", gridJson, String.class);
+        spec = Binds.opt(spec, "kernel_launches", kernelLaunches, Integer.class);
+        spec = Binds.opt(spec, "total_threads", totalThreads, Long.class);
+        spec = Binds.opt(spec, "gpu_time_ms", gpuTimeMs, java.math.BigDecimal.class);
+        spec = Binds.opt(spec, "h2d_ms", h2dMs, java.math.BigDecimal.class);
+        spec = Binds.opt(spec, "d2h_ms", d2hMs, java.math.BigDecimal.class);
+        spec = Binds.opt(spec, "launch_details", launchDetailsJson, String.class);
+        spec = Binds.opt(spec, "timings", timingsJson, String.class);
+        spec = Binds.opt(spec, "extra", extraJson, String.class);
+        return spec.fetch().rowsUpdated().then();
     }
 
     public Mono<Void> markFailed(UUID id, String status, String errorCode, String errorMessage) {

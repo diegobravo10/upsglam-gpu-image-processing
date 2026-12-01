@@ -64,7 +64,30 @@ public final class Rows {
             String authorUsername,
             String authorDisplayName,
             String authorAvatarUrl,
-            boolean likedByMe
+            boolean likedByMe,
+            boolean savedByMe,
+            boolean followingAuthor,
+            GpuTrace gpu,
+            UUID missionId,
+            String missionTitle,
+            String missionIcon
+    ) {
+    }
+
+    /** Métricas del procesamiento GPU que originó el post (block/grid/launches en JSON crudo). */
+    public record GpuTrace(
+            String filter,
+            String filterName,
+            Integer width,
+            Integer height,
+            String block,
+            String grid,
+            Integer kernelLaunches,
+            Long totalThreads,
+            Double gpuTimeMs,
+            Double h2dMs,
+            Double d2hMs,
+            String launches
     ) {
     }
 

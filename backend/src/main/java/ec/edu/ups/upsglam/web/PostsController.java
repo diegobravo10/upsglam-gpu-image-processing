@@ -45,6 +45,32 @@ public class PostsController {
         return posts.feed(CurrentUser.id(jwt), limit, offset);
     }
 
+    @GetMapping("/explore")
+    public Flux<Dtos.PostDto> explore(@AuthenticationPrincipal Jwt jwt,
+                                      @RequestParam(defaultValue = "30") int limit,
+                                      @RequestParam(defaultValue = "0") int offset) {
+        return posts.explore(CurrentUser.id(jwt), limit, offset);
+    }
+
+    @GetMapping("/me/saved")
+    public Flux<Dtos.PostDto> saved(@AuthenticationPrincipal Jwt jwt,
+                                    @RequestParam(defaultValue = "30") int limit,
+                                    @RequestParam(defaultValue = "0") int offset) {
+        return posts.saved(CurrentUser.id(jwt), limit, offset);
+    }
+
+    @PostMapping("/posts/{id}/save")
+    public Mono<ResponseEntity<Void>> save(@AuthenticationPrincipal Jwt jwt, @PathVariable String id) {
+        return posts.save(CurrentUser.id(jwt), CurrentUser.uuid(id, "id"))
+                .thenReturn(ResponseEntity.noContent().build());
+    }
+
+    @DeleteMapping("/posts/{id}/save")
+    public Mono<ResponseEntity<Void>> unsave(@AuthenticationPrincipal Jwt jwt, @PathVariable String id) {
+        return posts.unsave(CurrentUser.id(jwt), CurrentUser.uuid(id, "id"))
+                .thenReturn(ResponseEntity.noContent().build());
+    }
+
     @GetMapping("/users/{id}/posts")
     public Flux<Dtos.PostDto> byUser(@AuthenticationPrincipal Jwt jwt,
                                      @PathVariable String id,

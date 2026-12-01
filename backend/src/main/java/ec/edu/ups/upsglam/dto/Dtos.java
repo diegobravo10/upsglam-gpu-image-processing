@@ -75,8 +75,30 @@ public final class Dtos {
             int likeCount,
             int commentCount,
             boolean likedByMe,
+            boolean savedByMe,
+            boolean followingAuthor,
             OffsetDateTime createdAt,
-            AuthorDto author
+            AuthorDto author,
+            GpuDto gpu,
+            MissionDtos.MissionTagDto mission,
+            MissionDtos.RewardDto reward
+    ) {
+    }
+
+    /** "Huella GPU" de la publicación: cómo se procesó en la GPU la imagen que se ve. */
+    public record GpuDto(
+            String filter,
+            String filterName,
+            Integer width,
+            Integer height,
+            @com.fasterxml.jackson.annotation.JsonRawValue String block,
+            @com.fasterxml.jackson.annotation.JsonRawValue String grid,
+            Integer kernelLaunches,
+            Long totalThreads,
+            Double gpuTimeMs,
+            Double h2dMs,
+            Double d2hMs,
+            @com.fasterxml.jackson.annotation.JsonRawValue String launches
     ) {
     }
 
@@ -100,7 +122,7 @@ public final class Dtos {
     ) {
     }
 
-    public record CreatePostRequest(String processingId, String caption, String visibility) {
+    public record CreatePostRequest(String processingId, String caption, String visibility, String missionId) {
     }
 
     public record UpdatePostRequest(String caption, String visibility) {

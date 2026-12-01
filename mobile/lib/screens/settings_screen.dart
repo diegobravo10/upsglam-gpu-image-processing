@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../core/state.dart';
+import '../theme/ups_theme.dart';
+import 'history_screen.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -38,7 +40,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final config = ref.watch(configProvider);
-    return ListView(
+    return Scaffold(
+      appBar: AppBar(title: const Text('Ajustes')),
+      body: ListView(
       padding: const EdgeInsets.all(16),
       children: [
         Card(
@@ -90,13 +94,40 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ),
         ),
+        const SizedBox(height: 12),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.history, color: Ups.navy),
+            title: const Text('Mis procesamientos'),
+            subtitle: const Text('Estado de cada foto procesada y detalles técnicos'),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context)
+                .push(MaterialPageRoute<void>(builder: (_) => const HistoryScreen())),
+          ),
+        ),
         const SizedBox(height: 20),
-        FilledButton.tonalIcon(
-          onPressed: () => Supabase.instance.client.auth.signOut(),
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: Colors.red,
+            minimumSize: const Size.fromHeight(48),
+          ),
+          onPressed: () {
+            Navigator.of(context).popUntil((r) => r.isFirst);
+            ref.read(tabProvider.notifier).state = 0;
+            Supabase.instance.client.auth.signOut();
+          },
           icon: const Icon(Icons.logout),
           label: const Text('Cerrar sesión'),
         ),
+        const SizedBox(height: 24),
+        const Center(child: UpsLogo(size: 20)),
+        const SizedBox(height: 4),
+        const Center(
+          child: Text('Computación Paralela · UPS',
+              style: TextStyle(color: Ups.grey, fontSize: 12)),
+        ),
       ],
+    ),
     );
   }
 }

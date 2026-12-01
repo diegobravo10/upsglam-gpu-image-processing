@@ -28,16 +28,19 @@ public class ProfileRepository {
     }
 
     public Mono<Void> update(UUID id, String displayName, String bio, String avatarUrl) {
-        return db.sql("""
+        // Solo se actualizan los campos enviados (null = conservar). R2DBC exige bindNull para nulos.
+        DatabaseClient.GenericExecuteSpec spec = db.sql("""
                         update public.profiles
-                        set display_name = :display_name, bio = :bio, avatar_url = :avatar_url
+                        set display_name = coalesce(:display_name, display_name),
+                            bio          = coalesce(:bio, bio),
+                            avatar_url   = coalesce(:avatar_url, avatar_url)
                         where id = :id
                         """)
-                .bind("id", id)
-                .bind("display_name", displayName)
-                .bind("bio", bio)
-                .bind("avatar_url", avatarUrl)
-                .fetch().rowsUpdated().then();
+                .bind("id", id);
+        spec = displayName == null ? spec.bindNull("display_name", String.class) : spec.bind("display_name", displayName);
+        spec = bio == null ? spec.bindNull("bio", String.class) : spec.bind("bio", bio);
+        spec = avatarUrl == null ? spec.bindNull("avatar_url", String.class) : spec.bind("avatar_url", avatarUrl);
+        return spec.fetch().rowsUpdated().then();
     }
 
     private static Rows.ProfileRow map(Row row) {

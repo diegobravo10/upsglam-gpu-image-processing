@@ -8,6 +8,7 @@ import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
 import org.springframework.security.oauth2.core.OAuth2TokenValidator;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
+import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusReactiveJwtDecoder;
@@ -53,7 +54,12 @@ public class SecurityConfig {
                 throw new IllegalStateException(
                         "Configura SUPABASE_URL (JWKS) o SUPABASE_JWT_SECRET para validar los JWT de Supabase");
             }
-            decoder = NimbusReactiveJwtDecoder.withJwkSetUri(jwks).build();
+            // Supabase firma con ES256 (ECC P-256) por defecto; RS256 si se rota a RSA.
+            // Sin esto Spring solo acepta RS256 y responde "Unsupported algorithm of ES256".
+            decoder = NimbusReactiveJwtDecoder.withJwkSetUri(jwks)
+                    .jwsAlgorithm(SignatureAlgorithm.ES256)
+                    .jwsAlgorithm(SignatureAlgorithm.RS256)
+                    .build();
         }
 
         if (props.supabase().url() != null && !props.supabase().url().isBlank()) {

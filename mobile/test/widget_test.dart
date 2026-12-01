@@ -17,8 +17,8 @@ void main() {
     });
     expect(item.status, 'DONE');
     expect(item.isFinished, isTrue);
-    expect(item.metrics?.gpuTimeMs, 12.5);
-    expect(item.metrics?.kernelLaunches, 4);
+    expect(item.gpu?.gpuTimeMs, 12.5);
+    expect(item.gpu?.kernelLaunches, 4);
   });
 
   test('parseo de post', () {

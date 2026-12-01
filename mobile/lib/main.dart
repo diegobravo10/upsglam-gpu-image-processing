@@ -6,6 +6,7 @@ import 'config/app_config.dart';
 import 'core/state.dart';
 import 'screens/auth_screen.dart';
 import 'screens/home_shell.dart';
+import 'theme/ups_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -42,11 +43,7 @@ class UpsGlamApp extends ConsumerWidget {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'UPSGlam',
-      theme: ThemeData(
-        useMaterial3: true,
-        colorSchemeSeed: Colors.deepPurple,
-        brightness: Brightness.light,
-      ),
+      theme: Ups.theme(),
       home: session == null ? const AuthScreen() : const HomeShell(),
     );
   }
