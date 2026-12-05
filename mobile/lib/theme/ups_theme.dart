@@ -140,6 +140,7 @@ IconData filterIcon(String code) => switch (code) {
       'nitidez' => Icons.center_focus_strong,
       'laplaciano' => Icons.texture,
       'montaje_don_bosco' => Icons.face_retouching_natural,
+      'firma_don_bosco' => Icons.draw,
       'comic' => Icons.auto_awesome_mosaic,
       'glitch' => Icons.graphic_eq,
       'neon' => Icons.flare,

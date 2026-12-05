@@ -175,6 +175,7 @@ class GpuEngine:
     def __init__(self, device_id: int = 0, block: tuple[int, int] = (16, 16)):
         self.ctx = None
         self._bosco_dev = None
+        self._firma_dev = None
         ensure_host_compiler()
         try:
             import pycuda.driver as cuda
@@ -236,7 +237,7 @@ class GpuEngine:
         return (bx, by, 1)
 
     def bosco_device(self):
-        """El recurso Don Bosco se sube UNA vez y queda en memoria global (solo lectura)."""
+        """La máscara de Don Bosco (RGBA) se sube UNA vez y queda en memoria global."""
         if self._bosco_dev is None:
             from .assets import don_bosco
             arr = don_bosco()
@@ -244,6 +245,16 @@ class GpuEngine:
             self.cuda.memcpy_htod(buf, arr)
             self._bosco_dev = (buf, arr.shape[1], arr.shape[0])
         return self._bosco_dev
+
+    def firma_device(self):
+        """La firma de Don Bosco (1 canal de tinta) se sube UNA vez a memoria global."""
+        if self._firma_dev is None:
+            from .assets import don_bosco_firma
+            arr = don_bosco_firma()
+            buf = self.cuda.mem_alloc(arr.nbytes)
+            self.cuda.memcpy_htod(buf, arr)
+            self._firma_dev = (buf, arr.shape[1], arr.shape[0])
+        return self._firma_dev
 
     # ---------- ejecución ----------
     def run(self, filter_code: str, image: np.ndarray, params: dict | None = None,
@@ -293,11 +304,12 @@ class GpuEngine:
     def close(self):
         ctx = getattr(self, "ctx", None)
         if ctx is not None:
-            try:
-                if self._bosco_dev is not None:
-                    self._bosco_dev[0].free()
-            except Exception:
-                pass
+            for dev in (self._bosco_dev, self._firma_dev):
+                try:
+                    if dev is not None:
+                        dev[0].free()
+                except Exception:
+                    pass
             ctx.pop()
             ctx.detach()
             self.ctx = None

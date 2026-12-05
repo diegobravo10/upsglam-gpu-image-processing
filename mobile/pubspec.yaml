@@ -44,6 +44,7 @@ dependencies:
   intl: ^0.20.2
   gal: ^3.0.1
   camera: ^0.12.2
+  google_mlkit_face_detection: ^1.0.3
 
 dev_dependencies:
   flutter_test:

@@ -45,7 +45,7 @@ def test_health_y_filtros(client):
     assert body["status"] == "ok" and body["cpu_fallback"] is False
     assert "RTX" in body["gpu"]["gpu"] or body["gpu"]["gpu"]
     codes = {f["code"] for f in client.get("/filters").json()["filters"]}
-    assert {"media", "nitidez", "laplaciano", "montaje_don_bosco", "comic"} <= codes
+    assert {"media", "nitidez", "laplaciano", "montaje_don_bosco", "firma_don_bosco", "comic"} <= codes
 
 
 def test_process_ok_metricas_y_resultado(client):

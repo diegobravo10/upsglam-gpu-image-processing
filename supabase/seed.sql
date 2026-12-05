@@ -41,20 +41,35 @@ values
 ),
 (
     'montaje_don_bosco', 'Montaje Don Bosco', 'composición + transformación geométrica',
-    'Detecta el rostro (piel + reducción paralela en GPU) o usa la caja enviada por la app, y monta la silueta de Don Bosco escalada con contorno dorado y foco.',
+    'Detecta el rostro (piel + reducción paralela en GPU) o usa la caja enviada por la app, y monta la máscara de Don Bosco escalada con contorno dorado, foco y fondo desenfocado.',
     true,
     '[
       {"name":"rostro_x","type":"float","default":-1.0,"description":"Centro X del rostro (0..1)","min":0.0,"max":1.0,"auto_value":-1},
       {"name":"rostro_y","type":"float","default":-1.0,"description":"Centro Y del rostro (0..1)","min":0.0,"max":1.0,"auto_value":-1},
       {"name":"rostro_ancho","type":"float","default":-1.0,"description":"Ancho del rostro (0..1 del ancho)","min":0.02,"max":1.0,"auto_value":-1},
-      {"name":"estilo","type":"choice","default":"poster","description":"Estilo de la silueta","choices":["poster","fusion"]},
-      {"name":"opacidad","type":"float","default":1.0,"description":"Opacidad de la silueta","min":0.0,"max":1.0},
+      {"name":"estilo","type":"choice","default":"color","description":"Estilo de la máscara","choices":["color","poster","fusion"]},
+      {"name":"opacidad","type":"float","default":1.0,"description":"Opacidad de la máscara","min":0.0,"max":1.0},
       {"name":"escala","type":"float","default":1.15,"description":"Escala relativa al rostro","min":0.5,"max":2.0},
       {"name":"contorno","type":"bool","default":true,"description":"Contorno dorado"},
       {"name":"foco","type":"float","default":0.6,"description":"Viñeta y halo alrededor del rostro","min":0.0,"max":1.0},
       {"name":"desenfoque_fondo","type":"int","default":9,"description":"Desenfoque de fondo (convolución kxk, impar)","min":3,"max":31,"odd":true}
     ]'::jsonb,
     5
+),
+(
+    'firma_don_bosco', 'Firma Don Bosco', 'convolución + composición',
+    'Realce por convolución 3×3 y la firma de Don Bosco con sombra suave (la firma convolucionada con una gaussiana en GPU) sobre un velo degradado.',
+    true,
+    '[
+      {"name":"realce","type":"float","default":0.35,"description":"Intensidad del realce (nitidez)","min":0.0,"max":3.0},
+      {"name":"posicion","type":"choice","default":"inferior_derecha","description":"Posición de la firma","choices":["inferior_derecha","inferior_izquierda","inferior_centro","superior_derecha"]},
+      {"name":"color","type":"choice","default":"dorado","description":"Color de la firma","choices":["dorado","blanco","azul"]},
+      {"name":"tamano","type":"float","default":0.48,"description":"Ancho de la firma (fracción del ancho)","min":0.15,"max":0.9},
+      {"name":"opacidad","type":"float","default":0.95,"description":"Opacidad de la firma","min":0.0,"max":1.0},
+      {"name":"velo","type":"float","default":0.6,"description":"Velo degradado bajo la firma","min":0.0,"max":1.0},
+      {"name":"sombra_k","type":"int","default":9,"description":"Desenfoque de la sombra (gaussiana kxk, impar)","min":3,"max":31,"odd":true}
+    ]'::jsonb,
+    4
 ),
 (
     'comic', 'Cómic pop-art', 'convolución (Sobel) + transformación de color',

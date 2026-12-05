@@ -20,8 +20,9 @@ GOLD = (242, 183, 36)      # dorado/amarillo UPS
 LIGHT_BLUE = (60, 125, 196)  # celeste de acento
 WHITE = (255, 255, 255)
 
-# Región del rostro dentro del recurso don_bosco.png (coordenadas normalizadas)
-BOSCO_FACE = {"cx": 0.52, "cy": 0.58, "w": 0.51}   # ajustado tras recorte inferior del asset
+# Región del rostro dentro de don_bosco_mascara.png (coordenadas normalizadas):
+# centro entre frente y mentón, ancho de mejilla a mejilla (sin orejas).
+BOSCO_FACE = {"cx": 0.50, "cy": 0.55, "w": 0.66}
 
 _FONT_CANDIDATES = [
     r"C:\Windows\Fonts\arialbd.ttf",
@@ -31,15 +32,24 @@ _FONT_CANDIDATES = [
 ]
 
 
-@lru_cache(maxsize=1)
-def don_bosco() -> np.ndarray:
-    """Recurso LA (alto, ancho, 2) uint8: canal 0 = tono, canal 1 = cobertura."""
-    path = os.path.join(ASSETS_DIR, "don_bosco.png")
+def _load(name: str, mode: str) -> np.ndarray:
+    path = os.path.join(ASSETS_DIR, name)
     if not os.path.isfile(path):
         raise FileNotFoundError(
-            f"No existe {path}. Ejecuta scripts/extract_don_bosco.py para generarlo.")
-    im = Image.open(path).convert("LA")
-    return np.ascontiguousarray(np.asarray(im, dtype=np.uint8))
+            f"No existe {path}. Ejecuta scripts/prepare_bosco_assets.py para generarlo.")
+    return np.ascontiguousarray(np.asarray(Image.open(path).convert(mode), dtype=np.uint8))
+
+
+@lru_cache(maxsize=1)
+def don_bosco() -> np.ndarray:
+    """Máscara RGBA (alto, ancho, 4) uint8: rgb = color, canal 3 = cobertura."""
+    return _load("don_bosco_mascara.png", "RGBA")
+
+
+@lru_cache(maxsize=1)
+def don_bosco_firma() -> np.ndarray:
+    """Firma (alto, ancho) uint8: 255 = tinta, 0 = papel."""
+    return _load("don_bosco_firma.png", "L")
 
 
 def _font(size: int) -> ImageFont.FreeTypeFont:

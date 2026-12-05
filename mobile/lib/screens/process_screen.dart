@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:gal/gal.dart';
+import 'package:google_mlkit_face_detection/google_mlkit_face_detection.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../core/api_client.dart';
@@ -44,6 +45,9 @@ class _ProcessScreenState extends ConsumerState<ProcessScreen> {
 
   /// Resultados ya procesados de esta foto (filtro + parámetros): volver a un filtro es instantáneo.
   final Map<String, Processing> _cache = {};
+
+  /// Rostro detectado en el celular (ML Kit) por ruta de imagen, en coordenadas 0..1.
+  final Map<String, Future<Map<String, double>?>> _faces = {};
 
   /// Solo se muestra el resultado de la última solicitud (si tocas varios filtros seguidos).
   int _seq = 0;
@@ -93,6 +97,37 @@ class _ProcessScreenState extends ConsumerState<ProcessScreen> {
       if (mounted) _apply(f);
     });
   }
+
+  /// Detecta el rostro más grande con ML Kit (en el dispositivo) y lo devuelve
+  /// normalizado: centro (rostro_x, rostro_y) y ancho (rostro_ancho) en 0..1.
+  /// La imagen y la caja se usan ya enderezadas (EXIF), igual que en el servidor.
+  Future<Map<String, double>?> _detectFace(XFile image) =>
+      _faces.putIfAbsent(image.path, () async {
+        final detector = FaceDetector(
+          options: FaceDetectorOptions(performanceMode: FaceDetectorMode.accurate, minFaceSize: 0.05),
+        );
+        try {
+          final faces = await detector.processImage(InputImage.fromFilePath(image.path));
+          if (faces.isEmpty) return null;
+          final face = faces.reduce((a, b) =>
+              a.boundingBox.width * a.boundingBox.height >= b.boundingBox.width * b.boundingBox.height
+                  ? a
+                  : b);
+          final decoded = await decodeImageFromList(await image.readAsBytes());
+          final w = decoded.width.toDouble(), h = decoded.height.toDouble();
+          decoded.dispose();
+          final box = face.boundingBox;
+          return {
+            'rostro_x': (box.center.dx / w).clamp(0.0, 1.0),
+            'rostro_y': (box.center.dy / h).clamp(0.0, 1.0),
+            'rostro_ancho': (box.width / w).clamp(0.02, 1.0),
+          };
+        } catch (_) {
+          return null; // sin rostro o ML Kit no disponible: el servidor lo estima en GPU
+        } finally {
+          detector.close();
+        }
+      });
 
   // ------------------------------------------------------------------ acciones
   Future<void> _pick(ImageSource source) async {
@@ -174,6 +209,11 @@ class _ProcessScreenState extends ConsumerState<ProcessScreen> {
       _error = null;
     });
     try {
+      // Montaje: si el usuario no fijó el rostro a mano, se envía la caja de ML Kit.
+      if (filter.code == 'montaje_don_bosco' && (params['rostro_x'] ?? -1) == -1) {
+        final face = await _detectFace(_image!);
+        if (face != null) params.addAll(face);
+      }
       final processing = await ref.read(apiProvider).process(
             image: _image!,
             filter: filter.code,

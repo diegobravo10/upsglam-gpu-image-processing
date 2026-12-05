@@ -48,3 +48,32 @@ __global__ void skin_stats(const unsigned char* __restrict__ rgb, int W, int H,
     if (tid == 0)
         for (int k = 0; k < 5; ++k) atomicAdd(&stats[k], (double)sh[k][0]);
 }
+
+// Mapa de piel por celdas: cada BLOQUE es una celda (blockDim.x × blockDim.y px)
+// y reduce en memoria compartida la fracción de píxeles de piel que contiene.
+// grid[by * gridDim.x + bx] = fracción 0..1. El host analiza este mapa pequeño
+// (componentes conexas) para aislar la cabeza del cuello, hombros y manos.
+__global__ void skin_grid(const unsigned char* __restrict__ rgb, int W, int H, float* grid)
+{
+    __shared__ float sh[MAX_THREADS];
+    int x = blockIdx.x * blockDim.x + threadIdx.x;
+    int y = blockIdx.y * blockDim.y + threadIdx.y;
+    int tid = threadIdx.y * blockDim.x + threadIdx.x;
+    int nt = blockDim.x * blockDim.y;
+
+    float v = 0.0f, inside = 0.0f;
+    if (x < W && y < H) {
+        size_t i = ((size_t)y * W + x) * 3;
+        inside = 1.0f;
+        v = is_skin((float)rgb[i], (float)rgb[i + 1], (float)rgb[i + 2]) ? 1.0f : 0.0f;
+    }
+    __shared__ float cnt[MAX_THREADS];
+    sh[tid] = v;
+    cnt[tid] = inside;
+    __syncthreads();
+    for (int s = nt / 2; s > 0; s >>= 1) {
+        if (tid < s) { sh[tid] += sh[tid + s]; cnt[tid] += cnt[tid + s]; }
+        __syncthreads();
+    }
+    if (tid == 0) grid[blockIdx.y * gridDim.x + blockIdx.x] = cnt[0] > 0.0f ? sh[0] / cnt[0] : 0.0f;
+}

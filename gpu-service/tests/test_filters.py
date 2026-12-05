@@ -140,6 +140,16 @@ def test_montaje_deteccion_automatica(eng):
     assert abs(f["w"] - 120) < 0.15 * 120                        # ancho ~ 2*rx
 
 
+def test_montaje_ignora_cuerpo_bajo_la_cabeza(eng):
+    """Ropa de color piel bajo la cabeza (más grande) no debe ganarle al rostro."""
+    img = synthetic_face(W=400, H=500, cx=200, cy=120, rx=50, ry=65)
+    img[260:, 40:360] = (224, 172, 140)                          # "camisa" color piel
+    f = eng.run("montaje_don_bosco", img, {"foco": 0.0}).extra["face"]
+    assert f["method"] == "auto"
+    assert abs(f["cx"] - 200) < 12 and f["cy"] < 200             # en la cabeza, no en el torso
+    assert abs(f["w"] - 100) < 0.25 * 100
+
+
 def test_montaje_sin_rostro_usa_respaldo(eng):
     img = np.zeros((200, 200, 3), np.uint8)
     img[:] = (30, 90, 200)
@@ -153,6 +163,39 @@ def test_montaje_manual_solo_afecta_region(eng):
     assert res.extra["face"]["method"] == "manual"
     assert np.array_equal(res.image[300:, 300:], img[300:, 300:])  # lejos del rostro
     assert not np.array_equal(res.image[60:140, 60:140], img[60:140, 60:140])
+
+
+def test_montaje_estilos(eng):
+    img = synthetic_face()
+    outs = [eng.run("montaje_don_bosco", img, {"estilo": e, "foco": 0.0}).image
+            for e in ("color", "poster", "fusion")]
+    assert not np.array_equal(outs[0], outs[1]) and not np.array_equal(outs[1], outs[2])
+
+
+# ---------------------------------------------------------------- firma Don Bosco
+def test_firma_solo_afecta_borde_inferior(eng):
+    img = np.full((300, 400, 3), 128, np.uint8)
+    res = eng.run("firma_don_bosco", img)
+    b = res.extra["firma"]
+    assert b["y"] > 150 and b["x"] > 150                         # esquina inferior derecha
+    assert np.array_equal(res.image[:100], img[:100])            # gris plano: realce = identidad
+    region = res.image[int(b["y"]):int(b["y"] + b["h"]), int(b["x"]):int(b["x"] + b["w"])]
+    gold = (region[..., 0] > 180) & (region[..., 2] < 120)
+    assert gold.sum() > 50                                       # trazo dorado visible
+
+
+def test_firma_dentro_del_encuadre_visible_en_vertical(eng):
+    img = np.full((1280, 720, 3), 128, np.uint8)                 # 9:16, la app muestra 4:5
+    b = eng.run("firma_don_bosco", img).extra["firma"]
+    fy0 = (1280 - 720 / 0.8) / 2                                 # 190 px recortados arriba/abajo
+    assert b["y"] >= fy0 and b["y"] + b["h"] <= 1280 - fy0
+
+
+def test_firma_superior_y_sin_velo(eng):
+    img = np.full((300, 400, 3), 128, np.uint8)
+    res = eng.run("firma_don_bosco", img, {"posicion": "superior_derecha", "velo": 0.0})
+    assert res.extra["firma"]["y"] < 50
+    assert np.array_equal(res.image[200:], img[200:])
 
 
 # ---------------------------------------------------------------- cómic
