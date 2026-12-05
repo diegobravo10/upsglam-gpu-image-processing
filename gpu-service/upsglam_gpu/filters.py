@@ -106,8 +106,8 @@ def run_laplaciano(rc, img, p):
 
 
 # ---------------------------------------------------------------------------
-# Efecto institucional UPS "Salesiano"
-# ---------------------------------------------------------------------------
+# Montaje Don Bosco sobre el rostro
+
 def _bosco_overlay(rc, buf, bx, by, bw, bh, opacity, outline_px, mode, fade_start):
     W, H = rc.W, rc.H
     asset, aw, ah = rc.engine.bosco_device()
@@ -124,45 +124,6 @@ def _bosco_overlay(rc, buf, bx, by, bw, bh, opacity, outline_px, mode, fade_star
               *_rgb(assets.NAVY), *_rgb(assets.GOLD),
               f32(opacity), f32(outline_px), i32(mode), f32(fade_start), w=rw, h=rh)
 
-
-def run_salesiano(rc, img, p):
-    W, H = rc.W, rc.H
-    S = min(W, H)
-    src = rc.upload(img)
-    out = rc.alloc(W * H * 3)
-    rc.launch("ups_tone", src, out, i32(W), i32(H), f32(p["tono"]),
-              *_rgb(assets.NAVY), *_rgb(assets.GOLD))
-    if p["marco"] > 0:
-        rc.launch("ups_frame", out, i32(W), i32(H), f32(p["marco"]),
-                  *_rgb(assets.NAVY), *_rgb(assets.GOLD), *_rgb(assets.LIGHT_BLUE))
-    extra = {}
-    if p["texto"] and p["marco"] > 0:
-        band_top = 0.82 * H + 0.02 * S
-        text_h = max(10, int((H - band_top) * 0.62))
-        mask = assets.ups_text_mask(text_h, int(W * 0.56))
-        mh, mw = mask.shape[:2]
-        ox = int(0.05 * W)
-        oy = int(band_top + (H - band_top - mh) / 2)
-        mbuf = rc.upload(mask)
-        rc.launch("overlay_text2", out, i32(W), i32(H), mbuf, i32(mw), i32(mh), i32(ox), i32(oy),
-                  *_rgb(assets.WHITE), *_rgb(assets.GOLD), f32(p["marco"]), w=mw, h=mh)
-        extra["text_box"] = [ox, oy, mw, mh]
-    if p["don_bosco"]:
-        _, aw, ah = rc.engine.bosco_device()
-        bh = 0.40 * H
-        bw = bh * aw / ah
-        if bw > 0.42 * W:
-            bw = 0.42 * W
-            bh = bw * ah / aw
-        bx = W - bw - 0.015 * W
-        by = H - bh * 0.95
-        _bosco_overlay(rc, out, bx, by, bw, bh, 1.0, max(1.5, 0.007 * S), 0, 2.0)
-        extra["bosco_box"] = [round(bx, 1), round(by, 1), round(bw, 1), round(bh, 1)]
-    return rc.download(out, (H, W, 3), np.uint8), None, extra
-
-
-# ---------------------------------------------------------------------------
-# Montaje Don Bosco sobre el rostro
 # ---------------------------------------------------------------------------
 def estimate_face(rc, src) -> dict:
     """Detección de piel + reducción en GPU, 2 iteraciones de refinamiento."""
@@ -202,17 +163,29 @@ def estimate_face(rc, src) -> dict:
 def run_montaje(rc, img, p):
     W, H = rc.W, rc.H
     S = min(W, H)
-    src = rc.upload(img)
-    out = rc.alloc(W * H * 3)
     if p["rostro_x"] >= 0 and p["rostro_y"] >= 0 and p["rostro_ancho"] > 0:
         face = {"method": "manual", "cx": p["rostro_x"] * W, "cy": p["rostro_y"] * H,
                 "w": p["rostro_ancho"] * W}
     else:
-        face = estimate_face(rc, src)
-    rc.copy_dtod(out, src, W * H * 3)
-
+        src_tmp = rc.upload(img)
+        face = estimate_face(rc, src_tmp)
+    # fondo difuminado (convolucion media kxk) para contar como filtro convolucional
+    k = int(p.get("desenfoque_fondo", 9))
+    if k < 3:
+        k = 3
+    if k % 2 == 0:
+        k += 1
+    blurred, _ = _convolve_rgb(rc, img, mean_mask(k), BORDERS["replicar"])
+    base = np.ascontiguousarray(blurred)
+    # restaurar rostro nitido sobre el fondo difuminado
+    yy, xx = np.ogrid[:H, :W]
     fw = face["w"]
     fh = fw * 1.3
+    mask = ((xx - face["cx"]) / (fw * 0.62 + 1e-6)) ** 2 + ((yy - face["cy"]) / (fh * 0.62 + 1e-6)) ** 2 <= 1.0
+    base[mask] = img[mask]
+    out = rc.alloc(W * H * 3)
+    rc.upload_to(out, base)
+
     if p["foco"] > 0:
         rc.launch("face_spotlight", out, i32(W), i32(H), f32(face["cx"]), f32(face["cy"]),
                   f32(fw * 0.62), f32(fh * 0.62), f32(p["foco"]),
@@ -227,7 +200,7 @@ def run_montaje(rc, img, p):
     outline = max(1.5, 0.006 * S) if p["contorno"] else 0.0
     _bosco_overlay(rc, out, bx, by, bw, bh, p["opacidad"], outline, mode, 2.0)
     face = {k: (round(v, 2) if isinstance(v, float) else v) for k, v in face.items()}
-    return rc.download(out, (H, W, 3), np.uint8), None, {"face": face}
+    return rc.download(out, (H, W, 3), np.uint8), None, {"face": face, "blur_k": k}
 
 
 # ---------------------------------------------------------------------------
@@ -303,14 +276,6 @@ _SPECS = [
                                choices=("absoluto", "desplazado")),
                          Param("ganancia", "float", 2.0, "Multiplicador de visualización", 0.1, 10.0),
                          _border_param())), run_laplaciano),
-    FilterSpec("salesiano", "UPS Salesiano", "transformación de color + composición", True,
-               "Gradación institucional azul/dorado, marco procedural UPS, texto "
-               "'UPS | ORGULLO SALESIANO' y silueta de Don Bosco, todo mezclado en GPU.",
-               ParamSet((Param("tono", "float", 0.8, "Intensidad del tono institucional", 0.0, 1.0),
-                         Param("marco", "float", 0.9, "Opacidad del marco", 0.0, 1.0),
-                         Param("don_bosco", "bool", True, "Mostrar silueta de Don Bosco"),
-                         Param("texto", "bool", True, "Mostrar texto institucional"))),
-               run_salesiano),
     FilterSpec("montaje_don_bosco", "Montaje Don Bosco", "composición + transformación geométrica", True,
                "Detecta el rostro (piel + reducción paralela en GPU) o usa la caja enviada "
                "por la app, y monta la silueta de Don Bosco escalada con contorno dorado y foco.",
@@ -325,7 +290,8 @@ _SPECS = [
                          Param("opacidad", "float", 1.0, "Opacidad de la silueta", 0.0, 1.0),
                          Param("escala", "float", 1.15, "Escala relativa al rostro", 0.5, 2.0),
                          Param("contorno", "bool", True, "Contorno dorado"),
-                         Param("foco", "float", 0.6, "Viñeta y halo alrededor del rostro", 0.0, 1.0))),
+                         Param("foco", "float", 0.6, "Viñeta y halo alrededor del rostro", 0.0, 1.0),
+                         Param("desenfoque_fondo", "int", 9, "Desenfoque de fondo (convolución kxk, impar)", 3, 31, odd=True))),
                run_montaje),
     FilterSpec("comic", "Cómic pop-art", "convolución (Sobel) + transformación de color", True,
                "Saturación y posterización, semitono a 45° y tinta negra en bordes Sobel.",

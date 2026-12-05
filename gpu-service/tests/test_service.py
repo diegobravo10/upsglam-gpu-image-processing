@@ -45,7 +45,7 @@ def test_health_y_filtros(client):
     assert body["status"] == "ok" and body["cpu_fallback"] is False
     assert "RTX" in body["gpu"]["gpu"] or body["gpu"]["gpu"]
     codes = {f["code"] for f in client.get("/filters").json()["filters"]}
-    assert {"media", "nitidez", "laplaciano", "salesiano", "montaje_don_bosco", "comic"} <= codes
+    assert {"media", "nitidez", "laplaciano", "montaje_don_bosco", "comic"} <= codes
 
 
 def test_process_ok_metricas_y_resultado(client):
@@ -76,7 +76,7 @@ def test_jpeg_entrada_y_salida(client):
 
 
 def test_tarea_asincrona(client):
-    r = post(client, png_bytes(rand_img(3)), "salesiano", endpoint="/tasks", request_id="t-async")
+    r = post(client, png_bytes(rand_img(3)), "comic", endpoint="/tasks", request_id="t-async")
     assert r.status_code == 202 and r.headers["location"] == "/tasks/t-async"
     for _ in range(200):
         st = client.get("/tasks/t-async").json()["status"]

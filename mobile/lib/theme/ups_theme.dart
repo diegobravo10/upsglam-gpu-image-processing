@@ -139,7 +139,6 @@ IconData filterIcon(String code) => switch (code) {
       'media' => Icons.blur_on,
       'nitidez' => Icons.center_focus_strong,
       'laplaciano' => Icons.texture,
-      'salesiano' => Icons.school,
       'montaje_don_bosco' => Icons.face_retouching_natural,
       'comic' => Icons.auto_awesome_mosaic,
       'glitch' => Icons.graphic_eq,

@@ -21,7 +21,7 @@ LIGHT_BLUE = (60, 125, 196)  # celeste de acento
 WHITE = (255, 255, 255)
 
 # Región del rostro dentro del recurso don_bosco.png (coordenadas normalizadas)
-BOSCO_FACE = {"cx": 0.52, "cy": 0.40, "w": 0.51}   # medido con scripts/extract_don_bosco.py
+BOSCO_FACE = {"cx": 0.52, "cy": 0.58, "w": 0.51}   # ajustado tras recorte inferior del asset
 
 _FONT_CANDIDATES = [
     r"C:\Windows\Fonts\arialbd.ttf",

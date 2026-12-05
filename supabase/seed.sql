@@ -40,18 +40,6 @@ values
     3
 ),
 (
-    'salesiano', 'UPS Salesiano', 'transformación de color + composición',
-    'Gradación institucional azul/dorado, marco procedural UPS, texto ''UPS | ORGULLO SALESIANO'' y silueta de Don Bosco, todo mezclado en GPU.',
-    true,
-    '[
-      {"name":"tono","type":"float","default":0.8,"description":"Intensidad del tono institucional","min":0.0,"max":1.0},
-      {"name":"marco","type":"float","default":0.9,"description":"Opacidad del marco","min":0.0,"max":1.0},
-      {"name":"don_bosco","type":"bool","default":true,"description":"Mostrar silueta de Don Bosco"},
-      {"name":"texto","type":"bool","default":true,"description":"Mostrar texto institucional"}
-    ]'::jsonb,
-    4
-),
-(
     'montaje_don_bosco', 'Montaje Don Bosco', 'composición + transformación geométrica',
     'Detecta el rostro (piel + reducción paralela en GPU) o usa la caja enviada por la app, y monta la silueta de Don Bosco escalada con contorno dorado y foco.',
     true,
@@ -63,7 +51,8 @@ values
       {"name":"opacidad","type":"float","default":1.0,"description":"Opacidad de la silueta","min":0.0,"max":1.0},
       {"name":"escala","type":"float","default":1.15,"description":"Escala relativa al rostro","min":0.5,"max":2.0},
       {"name":"contorno","type":"bool","default":true,"description":"Contorno dorado"},
-      {"name":"foco","type":"float","default":0.6,"description":"Viñeta y halo alrededor del rostro","min":0.0,"max":1.0}
+      {"name":"foco","type":"float","default":0.6,"description":"Viñeta y halo alrededor del rostro","min":0.0,"max":1.0},
+      {"name":"desenfoque_fondo","type":"int","default":9,"description":"Desenfoque de fondo (convolución kxk, impar)","min":3,"max":31,"odd":true}
     ]'::jsonb,
     5
 ),

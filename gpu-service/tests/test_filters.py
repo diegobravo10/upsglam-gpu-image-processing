@@ -122,48 +122,6 @@ def test_laplaciano_vs_referencia(eng):
     assert np.allclose(raw, ref_conv(a, laplacian_mask(8), "replicar"), atol=1e-3)
 
 
-# ---------------------------------------------------------------- salesiano (UPS)
-OFF = {"tono": 0.0, "marco": 0.0, "don_bosco": False, "texto": False}
-
-
-def test_salesiano_identidad(eng):
-    rng = np.random.default_rng(1)
-    img = rng.integers(0, 256, (40, 60, 3), dtype=np.uint8)
-    assert np.array_equal(eng.run("salesiano", img, OFF).image, img)
-
-
-def test_salesiano_tono_extremos(eng):
-    img = np.zeros((16, 16, 3), np.uint8)
-    img[8:] = 255
-    out = eng.run("salesiano", img, {**OFF, "tono": 1.0}).image
-    assert np.all(out[:8] == 0) and np.all(out[8:] == 255)      # soft-light conserva 0 y 1
-    mid = eng.run("salesiano", np.full((16, 16, 3), 128, np.uint8), {**OFF, "tono": 1.0}).image
-    assert mid[0, 0, 2] != mid[0, 0, 0]                          # gris medio queda teñido
-
-
-def test_salesiano_regiones_del_marco(eng):
-    H, W = 200, 300
-    img = np.full((H, W, 3), 200, np.uint8)
-    out = eng.run("salesiano", img, {**OFF, "marco": 1.0}).image
-    assert tuple(out[0, 0]) == assets.NAVY                       # cuña superior izquierda
-    assert tuple(out[100, 150]) == (200, 200, 200)               # centro intacto
-    # banda inferior: azul con sombreado vertical (fórmula del kernel)
-    y, x = H - 1, 0
-    by = (0.82 - 0.20 * ((x + 0.5) / W) ** 1.6) * H
-    shade = 1 - 0.30 * min(max((y + 0.5 - by) / (H - by + 1), 0), 1)
-    exp = tuple(int(min(max(c * shade, 0), 255) + 0.5) for c in assets.NAVY)
-    assert tuple(out[y, x]) == exp
-
-
-def test_salesiano_completo_modifica_esquina_bosco(eng):
-    img = np.full((300, 400, 3), 200, np.uint8)
-    res = eng.run("salesiano", img, {"tono": 0.0, "marco": 0.0, "don_bosco": True, "texto": False})
-    bx, by, bw, bh = res.extra["bosco_box"]
-    assert bx > 400 * 0.5 and by > 300 * 0.5                    # esquina inferior derecha
-    assert np.array_equal(res.image[:100, :150], img[:100, :150])
-    assert not np.array_equal(res.image[int(by):, int(bx):], img[int(by):, int(bx):])
-
-
 # ---------------------------------------------------------------- montaje Don Bosco
 def synthetic_face(W=320, H=400, cx=160, cy=170, rx=60, ry=78):
     img = np.zeros((H, W, 3), np.uint8)
@@ -227,10 +185,6 @@ def test_metricas_hilos_y_grid(eng, block):
     assert m["gpu_time_ms"] > 0 and m["status"] == "DONE" and m["time_unit"] == "ms"
 
 
-def test_metricas_filtros_multikernel(eng):
-    m = eng.run("salesiano", np.zeros((64, 64, 3), np.uint8)).metrics
-    assert m["total_threads"] == sum(l["threads"] for l in m["launches"])
-    assert [l["kernel"] for l in m["launches"]][:2] == ["ups_tone", "ups_frame"]
 
 
 # ---------------------------------------------------------------- entradas inválidas
@@ -246,8 +200,6 @@ def test_errores_de_entrada(eng):
         eng.run("media", img, {"radio": 3})                       # no permitido
     with pytest.raises(InvalidParamsError):
         eng.run("laplaciano", img, {"vecinos": "6"})
-    with pytest.raises(InvalidParamsError):
-        eng.run("salesiano", img, {"tono": "mucho"})
     with pytest.raises(InvalidImageError):
         eng.run("media", np.zeros((16, 16), np.uint8))            # sin canales
     with pytest.raises(InvalidImageError):
