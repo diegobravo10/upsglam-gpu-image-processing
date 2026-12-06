@@ -1,0 +1,137 @@
+{
+  "solicitudes": [
+    {
+      "cuenta": "loadtest01@upsglam.test",
+      "imagen": "img01_catedral_orig.jpg",
+      "http": 200,
+      "status": "DONE",
+      "userId_ok": true,
+      "request_id": "f3c1de2aa0914d7db5d20073939fc87f",
+      "id": "cce8726a-ef89-4723-a3d5-6b940ecc3059",
+      "sha_ok": true,
+      "queue_wait_ms": 0.243
+    },
+    {
+      "cuenta": "loadtest02@upsglam.test",
+      "imagen": "img02_catedral_espejo_h.jpg",
+      "http": 200,
+      "status": "DONE",
+      "userId_ok": true,
+      "request_id": "e191e8c8859748d29578e05eb2c95ee1",
+      "id": "812c9be6-f904-4741-84f7-f270063fac32",
+      "sha_ok": true,
+      "queue_wait_ms": 0.269
+    },
+    {
+      "cuenta": "loadtest01@upsglam.test",
+      "imagen": "img01_catedral_orig.jpg",
+      "http": 200,
+      "status": "DONE",
+      "userId_ok": true,
+      "request_id": "49e92b80e4104037be5e0160e4d00cb0",
+      "id": "adf8d3c3-887b-4cce-8b3f-68efd0ade71b",
+      "sha_ok": true,
+      "queue_wait_ms": 0.359
+    },
+    {
+      "cuenta": "loadtest02@upsglam.test",
+      "imagen": "img02_catedral_espejo_h.jpg",
+      "http": 200,
+      "status": "DONE",
+      "userId_ok": true,
+      "request_id": "caec0d4fd48240369630f07da75c3615",
+      "id": "ea89019a-ece5-4c69-9228-a0160849589d",
+      "sha_ok": true,
+      "queue_wait_ms": 0.337
+    },
+    {
+      "cuenta": "loadtest01@upsglam.test",
+      "imagen": "img01_catedral_orig.jpg",
+      "http": 200,
+      "status": "DONE",
+      "userId_ok": true,
+      "request_id": "6fb7fb0f6eb545b2931538eb10477512",
+      "id": "94029b06-a9ea-488f-befd-bf3ce665e670",
+      "sha_ok": true,
+      "queue_wait_ms": 0.383
+    },
+    {
+      "cuenta": "loadtest02@upsglam.test",
+      "imagen": "img02_catedral_espejo_h.jpg",
+      "http": 200,
+      "status": "DONE",
+      "userId_ok": true,
+      "request_id": "8c97b6f2e37041869f173b34ae306123",
+      "id": "28b8f9b2-0fcd-4052-b563-c9aa43270fda",
+      "sha_ok": true,
+      "queue_wait_ms": 26.627
+    },
+    {
+      "cuenta": "loadtest01@upsglam.test",
+      "imagen": "img01_catedral_orig.jpg",
+      "http": 200,
+      "status": "DONE",
+      "userId_ok": true,
+      "request_id": "8692acaa6e404f58a20a3982f857bcc3",
+      "id": "0240696c-cf27-4070-a519-d55f9a0856ec",
+      "sha_ok": true,
+      "queue_wait_ms": 1.674
+    },
+    {
+      "cuenta": "loadtest02@upsglam.test",
+      "imagen": "img02_catedral_espejo_h.jpg",
+      "http": 200,
+      "status": "DONE",
+      "userId_ok": true,
+      "request_id": "53f49468d47b441db8cc7de0cef37e6f",
+      "id": "a867e3ec-c893-41d0-a643-b346d31587fa",
+      "sha_ok": true,
+      "queue_wait_ms": 19.638
+    },
+    {
+      "cuenta": "loadtest01@upsglam.test",
+      "imagen": "img01_catedral_orig.jpg",
+      "http": 200,
+      "status": "DONE",
+      "userId_ok": true,
+      "request_id": "8ee809070bc04ae98d5cd7764a9e4700",
+      "id": "7738adb0-ca7e-442b-87a0-a151cb9bf9dc",
+      "sha_ok": true,
+      "queue_wait_ms": 0.284
+    },
+    {
+      "cuenta": "loadtest02@upsglam.test",
+      "imagen": "img02_catedral_espejo_h.jpg",
+      "http": 200,
+      "status": "DONE",
+      "userId_ok": true,
+      "request_id": "bbb884b802a249deb31b9555f5383cc5",
+      "id": "34d7cb47-2fc0-4752-8227-5e5fa71225cc",
+      "sha_ok": true,
+      "queue_wait_ms": 0.281
+    },
+    {
+      "cuenta": "loadtest01@upsglam.test",
+      "imagen": "img01_catedral_orig.jpg",
+      "http": 200,
+      "status": "DONE",
+      "userId_ok": true,
+      "request_id": "4996ac7c00d04f9891600a43dd969e9b",
+      "id": "619a7242-2799-4e1e-91de-88283d6e2523",
+      "sha_ok": true,
+      "queue_wait_ms": 0.444
+    },
+    {
+      "cuenta": "loadtest02@upsglam.test",
+      "imagen": "img02_catedral_espejo_h.jpg",
+      "http": 200,
+      "status": "DONE",
+      "userId_ok": true,
+      "request_id": "ef76aeec05e748d68a39bebe8c22b876",
+      "id": "b50b8bc7-d6fa-4959-a0f0-d0166e1bbb83",
+      "sha_ok": true,
+      "queue_wait_ms": 0.257
+    }
+  ],
+  "B_consulta_A": 404
+}

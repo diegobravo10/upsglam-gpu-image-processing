@@ -1,0 +1,85 @@
+[
+  {
+    "ts": "2026-12-06T17:41:21.295+00:00",
+    "level": "INFO",
+    "event": "request_received",
+    "request_id": "558662d6d7a349b78f5c8db296da19e5",
+    "user_id": "f321b110-05f8-4918-ac70-146a3bbec69a",
+    "filter": "firma_don_bosco",
+    "content_type": "image/jpeg",
+    "filename": "foto.jpg"
+  },
+  {
+    "ts": "2026-12-06T17:41:21.306+00:00",
+    "level": "INFO",
+    "event": "request_queued",
+    "request_id": "558662d6d7a349b78f5c8db296da19e5",
+    "user_id": "f321b110-05f8-4918-ac70-146a3bbec69a",
+    "filter": "firma_don_bosco",
+    "width": 1280,
+    "height": 960,
+    "queue_size": 1
+  },
+  {
+    "ts": "2026-12-06T17:41:21.306+00:00",
+    "level": "INFO",
+    "event": "gpu_start",
+    "request_id": "558662d6d7a349b78f5c8db296da19e5",
+    "user_id": "f321b110-05f8-4918-ac70-146a3bbec69a",
+    "filter": "firma_don_bosco",
+    "queue_wait_ms": 0.281,
+    "queue_size": 0
+  },
+  {
+    "ts": "2026-12-06T17:41:21.320+00:00",
+    "level": "INFO",
+    "event": "gpu_done",
+    "request_id": "558662d6d7a349b78f5c8db296da19e5",
+    "user_id": "f321b110-05f8-4918-ac70-146a3bbec69a",
+    "filter": "firma_don_bosco",
+    "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "width": 1280,
+    "height": 960,
+    "block": [
+      16,
+      16,
+      1
+    ],
+    "grid": [
+      80,
+      60,
+      1
+    ],
+    "total_threads": 4055040,
+    "gpu_time_ms": 2.3368,
+    "kernels": [
+      "conv2d_u8_f32",
+      "f32_to_u8",
+      "edge_scrim",
+      "conv2d_u8_f32",
+      "f32_to_u8",
+      "overlay_signature"
+    ],
+    "h2d_ms": 3.1358,
+    "d2h_ms": 1.7448
+  },
+  {
+    "ts": "2026-12-06T17:41:21.328+00:00",
+    "level": "INFO",
+    "event": "request_finished",
+    "request_id": "558662d6d7a349b78f5c8db296da19e5",
+    "user_id": "f321b110-05f8-4918-ac70-146a3bbec69a",
+    "filter": "firma_don_bosco",
+    "status": "DONE",
+    "timings_ms": {
+      "decode": 9.671,
+      "queue_wait": 0.281,
+      "gpu_total": 13.158,
+      "encode": 6.765,
+      "service_total": 32.802
+    },
+    "gpu_time_ms": 2.3368,
+    "total_threads": 4055040,
+    "error": null
+  }
+]

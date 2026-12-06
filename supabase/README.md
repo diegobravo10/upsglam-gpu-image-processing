@@ -1,5 +1,7 @@
 # UPSGlam · Fase 1 — Supabase
 
+> **Diagrama entidad-relación, claves, restricciones y permisos:** [docs/modelo-relacional.md](../docs/modelo-relacional.md)
+
 Configuración de Supabase: modelo relacional, seguridat (RLS), Storage y Realtime.
 
 ## Archivos

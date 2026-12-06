@@ -1,0 +1,146 @@
+{
+  "fallida": {
+    "http": 422,
+    "respuesta": {
+      "error": "INVALID_PARAMS",
+      "message": "'k' debe ser impar (recibido 4)",
+      "requestId": "2d3aa443b6114efc9b7f9e3d3c46ec5b"
+    },
+    "fila": {
+      "id": "bccd7b3f-4ac3-445f-aa03-6360923d9899",
+      "user_id": "f321b110-05f8-4918-ac70-146a3bbec69a",
+      "request_id": "2d3aa443b6114efc9b7f9e3d3c46ec5b",
+      "filter_code": "media",
+      "params": {
+        "k": 4
+      },
+      "status": "FAILED",
+      "original_path": "f321b110-05f8-4918-ac70-146a3bbec69a/2d3aa443b6114efc9b7f9e3d3c46ec5b.jpg",
+      "result_path": null,
+      "result_content_type": null,
+      "input_format": null,
+      "width": null,
+      "height": null,
+      "block": null,
+      "grid": null,
+      "kernel_launches": null,
+      "total_threads": null,
+      "gpu_time_ms": null,
+      "h2d_ms": null,
+      "d2h_ms": null,
+      "launch_details": null,
+      "timings_ms": null,
+      "extra": null,
+      "error": {
+        "code": "INVALID_PARAMS",
+        "message": "'k' debe ser impar (recibido 4)"
+      },
+      "created_at": "2026-12-06T19:34:41.115532+00:00",
+      "started_at": "2026-12-06T19:34:41.649719+00:00",
+      "finished_at": "2026-12-06T19:34:41.773645+00:00",
+      "updated_at": "2026-12-06T19:34:41.773645+00:00"
+    },
+    "log": [
+      {
+        "ts": "2026-12-06T19:34:38.424+00:00",
+        "level": "INFO",
+        "event": "request_received",
+        "request_id": "2d3aa443b6114efc9b7f9e3d3c46ec5b",
+        "user_id": "f321b110-05f8-4918-ac70-146a3bbec69a",
+        "filter": "media",
+        "content_type": "image/jpeg",
+        "filename": "foto.jpg"
+      },
+      {
+        "ts": "2026-12-06T19:34:38.425+00:00",
+        "level": "WARNING",
+        "event": "request_invalid",
+        "request_id": "2d3aa443b6114efc9b7f9e3d3c46ec5b",
+        "user_id": "f321b110-05f8-4918-ac70-146a3bbec69a",
+        "filter": "media",
+        "code": "INVALID_PARAMS",
+        "message": "'k' debe ser impar (recibido 4)"
+      }
+    ]
+  },
+  "valida": {
+    "http": 200,
+    "estado": "DONE",
+    "fila": {
+      "id": "5ccc8a86-b2ee-452c-b1b5-221c3e65a53d",
+      "user_id": "f321b110-05f8-4918-ac70-146a3bbec69a",
+      "request_id": "dca76a4b74344649a2b7d5ee9d337f72",
+      "filter_code": "media",
+      "params": {
+        "k": 5
+      },
+      "status": "DONE",
+      "original_path": "f321b110-05f8-4918-ac70-146a3bbec69a/dca76a4b74344649a2b7d5ee9d337f72.jpg",
+      "result_path": "f321b110-05f8-4918-ac70-146a3bbec69a/dca76a4b74344649a2b7d5ee9d337f72.jpg",
+      "result_content_type": "image/jpeg",
+      "input_format": "JPEG",
+      "width": 1280,
+      "height": 960,
+      "block": [
+        16,
+        16,
+        1
+      ],
+      "grid": [
+        80,
+        60,
+        1
+      ],
+      "kernel_launches": 2,
+      "total_threads": 2457600,
+      "gpu_time_ms": 1.493,
+      "h2d_ms": 2.5247,
+      "d2h_ms": 1.2765,
+      "launch_details": [
+        {
+          "grid": [
+            80,
+            60,
+            1
+          ],
+          "block": [
+            16,
+            16,
+            1
+          ],
+          "kernel": "conv2d_u8_f32",
+          "threads": 1228800,
+          "time_ms": 1.3742
+        },
+        {
+          "grid": [
+            80,
+            60,
+            1
+          ],
+          "block": [
+            16,
+            16,
+            1
+          ],
+          "kernel": "f32_to_u8",
+          "threads": 1228800,
+          "time_ms": 0.1188
+        }
+      ],
+      "timings_ms": {
+        "decode": 11.427,
+        "encode": 6.894,
+        "gpu_total": 11.462,
+        "queue_wait": 0.637,
+        "service_total": 34.141
+      },
+      "extra": {},
+      "error": null,
+      "created_at": "2026-12-06T19:34:42.020118+00:00",
+      "started_at": "2026-12-06T19:34:42.485224+00:00",
+      "finished_at": "2026-12-06T19:34:42.97673+00:00",
+      "updated_at": "2026-12-06T19:34:42.97673+00:00"
+    }
+  }
+}

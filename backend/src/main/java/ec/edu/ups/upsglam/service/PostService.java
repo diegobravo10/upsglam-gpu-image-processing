@@ -185,6 +185,7 @@ public class PostService {
 
     private Mono<Dtos.PostDto> toDto(Rows.PostRow row) {
         return storage.signedUrl(props.supabase().processedBucket(), row.imagePath(), props.supabase().signedUrlTtl())
+                .onErrorReturn("")          // imagen ausente: no romper el feed completo
                 .defaultIfEmpty("")
                 .map(url -> new Dtos.PostDto(
                         row.id(), row.userId(), row.processingId(), row.caption(), row.imagePath(), url,

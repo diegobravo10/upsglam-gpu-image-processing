@@ -1,0 +1,22 @@
+{
+  "counters": {
+    "received": 6510,
+    "accepted": 6510,
+    "rejected_queue_full": 0,
+    "invalid_input": 0,
+    "done": 6510,
+    "failed": 0
+  },
+  "records_by_status": {
+    "DONE": 1514
+  },
+  "records": 1514,
+  "queue": {
+    "size": 0,
+    "capacity": 16,
+    "processing": null
+  },
+  "gpu_processed": 6510,
+  "gpu_busy_ratio": 0.0443,
+  "uptime_s": 1892.6
+}

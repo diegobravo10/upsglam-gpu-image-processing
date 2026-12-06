@@ -19,7 +19,7 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1
 
 Para las pruebas:
 ```bash
-python -m pytest -v                                    # 45 pruebas (filtros + servicio)
+python -m pytest -v                                    # 49 pruebas (filtros + servicio)
 docker exec upsglam-gpu python -m pytest -q -p no:cacheprovider   # dentro del contenedor
 python scripts/smoke_concurrency.py --users 4 --requests 40       # concurrencia y aislamiento
 ```
@@ -56,7 +56,7 @@ python scripts/smoke_concurrency.py --users 4 --requests 40       # concurrencia
 | Campo | Obligatorio | Descripción |
 |---|---|---|
 | `image` | sí | Archivo JPEG, PNG o WEBP. Se valida la **firma real** (magic bytes), no la extensión |
-| `filter` | sí | Código del filtro: `media`, `nitidez`, `laplaciano`, `salesiano`, `montaje_don_bosco`, `comic` (más los extra `glitch` y `neon`) |
+| `filter` | sí | Código del filtro: `media`, `nitidez`, `laplaciano`, `montaje_don_bosco`, `firma_don_bosco`, `comic` (más los extra `glitch` y `neon`) |
 | `params` | no | Objeto JSON en texto, por ejemplo `{"k":7,"borde":"espejo"}`. Si se omite, se usan los valores por defecto |
 | `request_id` | no | Id de 1 a 64 caracteres `[A-Za-z0-9_-]`. **El backend debe enviar el id de `processing_requests`.** Si se omite, se genera un UUID |
 | `user_id` | no | Id del usuario de Supabase, para correlacionar en los logs |
@@ -64,7 +64,7 @@ python scripts/smoke_concurrency.py --users 4 --requests 40       # concurrencia
 
 ```bash
 curl -X POST http://localhost:8000/process \
-  -F image=@foto.jpg -F filter=salesiano -F 'params={"tono":0.8,"marco":0.9}' \
+  -F image=@foto.jpg -F filter=montaje_don_bosco -F 'params={"estilo":"color","escala":1.15}' \
   -F request_id=8f1c... -F user_id=2b7e...
 curl -o resultado.png http://localhost:8000/tasks/8f1c.../result
 ```
@@ -74,7 +74,7 @@ curl -o resultado.png http://localhost:8000/tasks/8f1c.../result
 ```json
 {
   "request_id": "demo-001", "user_id": "demo-user", "status": "DONE",
-  "filter": "salesiano", "params": {"tono": 0.8, "marco": 0.9, "don_bosco": true, "texto": true},
+  "filter": "montaje_don_bosco", "params": {"estilo": "poster", "escala": 1.15},
   "input": {"format": "PNG", "bytes": 1301334, "width": 873, "height": 792},
   "metrics": {
     "width": 873, "height": 792, "block": [16,16,1], "grid": [55,50,1],
@@ -121,6 +121,58 @@ Si la solicitud falla **antes de lanzar un kernel** (entrada inválida, cola lle
 | 503 | `QUEUE_FULL` | Capacidad alcanzada. Incluye el header `Retry-After: 2` |
 | 503 | `GPU_UNAVAILABLE` | No hay GPU o driver. **El servicio nunca procesa en CPU** |
 | 504 | `TIMEOUT` | Se superó `GPU_SYNC_TIMEOUT_S`. La tarea sigue en curso y se puede consultar con `GET /tasks/{id}` |
+
+## Filtros: operación, parámetros, coeficientes y bordes
+
+Código: [`upsglam_gpu/filters.py`](upsglam_gpu/filters.py) (orquestación y parámetros) y
+[`upsglam_gpu/kernels/*.cu`](upsglam_gpu/kernels/) (kernels propios). Los seis evaluados son los que
+tienen `official=True`. Glitch y Neón son extras.
+
+| Filtro | Tipo | Operación y coeficientes | Parámetros (rango, defecto) | Bordes | Kernels (en orden) |
+|---|---|---|---|---|---|
+| **media** | Convolución | Máscara k×k con todos los coeficientes = 1/k² (suman 1). Salida = promedio de la vecindad por canal | `k` impar 3–15 (5); `borde` | `replicar` (clamp), `espejo` (reflect-101), `cero` (relleno con ceros: los vecinos fuera de la imagen aportan 0) | `conv2d_u8_f32` → `f32_to_u8` |
+| **nitidez** | Convolución | Identidad + a·(−laplaciano). 4 vecinos: centro 1+4a, cruz −a. 8 vecinos: centro 1+8a, resto −a. Suma = 1, por lo que conserva el brillo medio | `intensidad` a 0,1–5 (1,0); `vecinos` 4/8 (4); `borde` | igual que media | `conv2d_u8_f32` → `f32_to_u8` |
+| **laplaciano** | Convolución | Sobre gris BT.601 (0,299R+0,587G+0,114B). 4 vecinos `[0 1 0;1 −4 1;0 1 0]`, 8 vecinos `[1 1 1;1 −8 1;1 1 1]` (suma 0). Visualización: `absoluto` = \|v\|·g, `desplazado` = v·g+128, con recorte a [0,255] | `vecinos` (8); `modo` (absoluto); `ganancia` g 0,1–10 (2,0); `borde` | igual que media | `rgb_to_gray_u8` → `conv2d_u8_f32` → `f32_to_u8` |
+| **montaje_don_bosco** *(UPS)* | Detección + convolución + composición | (1) Mapa de piel por celdas: cada **bloque** es una celda de 16×16 px y reduce en memoria `__shared__` la fracción de piel (reglas YCbCr + RGB). El host busca la componente con forma de cabeza en ese mapa pequeño, o usa la caja que manda la app. (2) Fondo desenfocado con media k×k (convolución GPU). (3) Restitución del rostro nítido dentro de una elipse: un hilo por píxel copia el original si está dentro (`face_restore`). (4) Luminancia media BT.601 de la escena por reducción en memoria `__shared__`, un parcial por bloque (`luma_partial`); el host solo suma los parciales. (5) Viñeta azul y halo dorado (`face_spotlight`). (6) Silueta de Don Bosco escalada con muestreo bilineal, contorno dorado (máximo de cobertura en 16 direcciones) y estilo color/poster/fusión con colores institucionales (`overlay_bosco`) | `rostro_x/y/ancho` (−1 = auto); `estilo`; `opacidad` 0–1 (1); `escala` 0,5–2 (1,15); `contorno`; `foco` 0–1 (0,6); `desenfoque_fondo` impar 3–31 (9) | conv.: replicar; recurso: bilineal con cero fuera | `skin_grid` → `conv2d_u8_f32` → `f32_to_u8` → `face_restore` → `luma_partial` → `face_spotlight` → `overlay_bosco` |
+| **firma_don_bosco** *(UPS)* | Convolución + composición | (1) Realce por nitidez 3×3 (4 vecinos, a = `realce`), con bordes espejo. (2) Velo degradado con tinte azul UPS hacia el borde de la firma (`edge_scrim`). (3) Sombra = la firma de Don Bosco convolucionada con una **gaussiana k×k** en GPU (σ = k/4, normalizada a suma 1, bordes cero) y amplificada ×1,6. (4) Composición en la región de la firma: primero la sombra desplazada y luego el trazo en el color elegido, mezcla *alpha* `out = dst·(1−α) + color·α` con α = cobertura·opacidad. La firma se ubica dentro del encuadre visible de la app (4:5 a 1,91:1) | `realce` 0–3 (0,35); `posicion`; `color` dorado/blanco/azul; `tamano` 0,15–0,9 (0,48); `opacidad` (0,95); `velo` (0,6); `sombra_k` impar 3–31 (9) | foto: espejo; sombra: cero; recurso: bilineal | `conv2d_u8_f32` → `f32_to_u8` → `edge_scrim` → `conv2d_u8_f32` (gaussiana, grid sobre el recurso) → `f32_to_u8` → `overlay_signature` (grid sobre la región) |
+| **comic** | Convolución (Sobel) + transformación de color | Sobel 3×3 sobre gris, `Gx=[−1 0 1;−2 0 2;−1 0 1]`, `Gy=Gxᵀ`, magnitud √(Gx²+Gy²) en float32. Luego, por píxel: saturación, posterización a N niveles por canal, semitono de puntos en una rejilla rotada 45° y tinta negra donde la magnitud supera el umbral | `niveles` 2–16 (5); `umbral_borde` 10–1000 (120); `punto` px (−1 auto = min(W,H)/120); `saturacion` 0–3 (1,4); `tinta` 0–1 (1) | Sobel: replicar | `rgb_to_gray_u8` → `sobel_u8` → `comic` |
+
+**Resultados esperados (verificados en `tests/test_filters.py`):**
+- Media de un impulso = 1/k² en cada celda de la ventana, y una imagen constante no cambia.
+- Nitidez y laplaciano de un impulso devuelven exactamente los coeficientes de la máscara. Se comparan los
+  valores **antes del recorte** (búfer float32) con una referencia NumPy, en dimensiones impares y en todos
+  los modos de borde.
+- Montaje y firma modifican **solo** la región calculada (caja del rostro o de la firma). Fuera de ella la
+  imagen queda igual a la entrada, o al realce en el caso de la firma.
+- Cómic: zonas planas posterizadas y tinta solo en los bordes.
+
+## Paralelización, memoria y transferencias
+
+- **Distribución:** un hilo por píxel (o por celda del recurso o región). El bloque es de 16×16 = 256 hilos
+  (configurable con `GPU_BLOCK_X/Y`; el producto debe ser potencia de 2 y ≤ 1024 por la reducción en
+  memoria compartida). El grid es `⌈W/16⌉ × ⌈H/16⌉ × 1`. En los kernels de composición el grid cubre solo
+  la **región afectada** (la caja de la firma o de Don Bosco) y no toda la imagen. Por ejemplo, para
+  1280×960 el grid es 80×60, que da 1 228 800 hilos por lanzamiento de imagen completa.
+- **Límites de acceso:** cada kernel empieza con `if (x >= W || y >= H) return;` para descartar los hilos
+  del último bloque que caen fuera de la imagen. Los índices se calculan como `(size_t)y*W + x` para evitar
+  desbordes en imágenes grandes. Las lecturas de vecinos pasan por `border_index()`, que aplica replicar,
+  espejo o cero.
+- **Tipos numéricos:** entrada y salida en `uint8` RGB intercalado. Las convoluciones acumulan en `float32`
+  y escriben un búfer `float32` **sin recortar**, que permite validar valores negativos o mayores que 255.
+  La conversión a 8 bits (`f32_to_u8`) recorta a [0,255] y redondea. Las reducciones de piel usan
+  `float` en memoria compartida.
+- **Memoria:** la máscara de convolución está en memoria **`__constant__`** (`c_mask`, hasta 31×31), que se
+  difunde a todos los hilos que leen el mismo coeficiente. Las imágenes y búferes intermedios están en
+  memoria global y se reservan **por solicitud**. `RunContext.free_all()` los libera en `finally` aunque haya
+  error. Los recursos fijos (máscara RGBA de Don Bosco y firma) se suben **una sola vez** y se reutilizan.
+  Las reducciones de `skin_grid` y `luma_partial` usan memoria `__shared__`.
+- **Transferencias:** una copia H→D de la imagen y una D→H del resultado por solicitud. El montaje sube la imagen
+  una sola vez y la reutiliza en la GPU para detectar la piel, desenfocar, restituir el rostro y medir la
+  luminancia; solo baja además el mapa de piel y los parciales de luminancia (unos KB). Todas se miden con eventos CUDA (`h2d_ms`,
+  `d2h_ms`) y no se suman al tiempo de kernels.
+- **Medición:** cada lanzamiento registra un par de eventos CUDA (`start.record()` antes y `end.record()`
+  después). Al final se sincroniza `end.synchronize()` y se usa `end.time_since(start)`. `gpu_time_ms` es la
+  suma de los kernels de la solicitud. El total de hilos suma bloque×grid **de todos** los lanzamientos.
 
 ## Política de solicitudes simultáneas
 

@@ -220,28 +220,33 @@ def estimate_face(rc, src) -> dict:
 def run_montaje(rc, img, p):
     W, H = rc.W, rc.H
     S = min(W, H)
+    src = rc.upload(img)                 # única copia H->D: todo lo demás ocurre en la GPU
     if p["rostro_x"] >= 0 and p["rostro_y"] >= 0 and p["rostro_ancho"] > 0:
         face = {"method": "manual", "cx": p["rostro_x"] * W, "cy": p["rostro_y"] * H,
                 "w": p["rostro_ancho"] * W}
     else:
-        src_tmp = rc.upload(img)
-        face = estimate_face(rc, src_tmp)
-    # fondo difuminado (convolucion media kxk) para contar como filtro convolucional
+        face = estimate_face(rc, src)
+    # fondo difuminado: convolución media kxk sobre la imagen ya residente en la GPU
     k = int(p.get("desenfoque_fondo", 9))
     if k < 3:
         k = 3
     if k % 2 == 0:
         k += 1
-    blurred, _ = _convolve_rgb(rc, img, mean_mask(k), BORDERS["replicar"])
-    base = np.ascontiguousarray(blurred)
-    # restaurar rostro nitido sobre el fondo difuminado
-    yy, xx = np.ogrid[:H, :W]
+    raw = rc.alloc(W * H * 3 * 4)
+    out = rc.alloc(W * H * 3)
+    rc.set_mask(mean_mask(k))
+    rc.launch("conv2d_u8_f32", src, raw, i32(W), i32(H), i32(3), i32(k), i32(BORDERS["replicar"]))
+    rc.launch("f32_to_u8", raw, out, i32(W), i32(H), i32(3), i32(3), f32(1), f32(0), i32(0))
+    # restituir el rostro nítido (elipse) copiando de src a out, en la GPU
     fw = face["w"]
     fh = fw * 1.3
-    mask = ((xx - face["cx"]) / (fw * 0.62 + 1e-6)) ** 2 + ((yy - face["cy"]) / (fh * 0.62 + 1e-6)) ** 2 <= 1.0
-    base[mask] = img[mask]
-    out = rc.alloc(W * H * 3)
-    rc.upload_to(out, base)
+    rc.launch("face_restore", out, src, i32(W), i32(H), f32(face["cx"]), f32(face["cy"]),
+              f32(fw * 0.62 + 1e-6), f32(fh * 0.62 + 1e-6))
+    # luminancia media de la escena: reducción por bloques en memoria compartida
+    gw, gh = math.ceil(W / rc.block[0]), math.ceil(H / rc.block[1])
+    partial = rc.alloc(gw * gh * 4)
+    rc.launch("luma_partial", src, i32(W), i32(H), partial)
+    scene_luma = float(rc.download(partial, (gh, gw), np.float32).sum(dtype=np.float64)) / (W * H * 255.0)
 
     if p["foco"] > 0:
         rc.launch("face_spotlight", out, i32(W), i32(H), f32(face["cx"]), f32(face["cy"]),
@@ -255,7 +260,6 @@ def run_montaje(rc, img, p):
     by = face["cy"] - ref["cy"] * bh
     mode = BOSCO_STYLES[p["estilo"]]
     outline = max(1.5, min(0.006 * S, 0.025 * bw)) if p["contorno"] else 0.0
-    scene_luma = float(np.mean(img @ np.array([0.299, 0.587, 0.114], np.float32))) / 255.0
     _bosco_overlay(rc, out, bx, by, bw, bh, p["opacidad"], outline, mode, 2.0, scene_luma)
     face = {k: (round(v, 2) if isinstance(v, float) else v) for k, v in face.items()}
     return rc.download(out, (H, W, 3), np.uint8), None, {"face": face, "blur_k": k}

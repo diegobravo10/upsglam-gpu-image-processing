@@ -1,0 +1,2 @@
+Fase probe: ok=942 rechazadas=8 errores=0 mismatches=0
+flow_ms(ok) med=5646 p95=7914.75  POST med=4764.3468675  GET med=847.304172

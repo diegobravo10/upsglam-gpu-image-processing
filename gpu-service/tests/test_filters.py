@@ -172,6 +172,56 @@ def test_montaje_estilos(eng):
     assert not np.array_equal(outs[0], outs[1]) and not np.array_equal(outs[1], outs[2])
 
 
+def test_montaje_todo_en_gpu(eng):
+    """Restitución del rostro y luminancia son kernels; la imagen sube UNA sola vez."""
+    res = eng.run("montaje_don_bosco", synthetic_face())
+    kernels = [l["kernel"] for l in res.metrics["launches"]]
+    assert kernels == ["skin_grid", "conv2d_u8_f32", "f32_to_u8", "face_restore",
+                       "luma_partial", "face_spotlight", "overlay_bosco"]
+
+
+def _ctx(eng, W, H):
+    from upsglam_gpu.engine import RunContext
+    return RunContext(eng, W, H, eng.default_block)
+
+
+@pytest.mark.parametrize("W,H", [(53, 37), (320, 241)])           # incluye bloques incompletos
+def test_luma_partial_igual_a_numpy(eng, W, H):
+    rng = np.random.default_rng(7)
+    img = rng.integers(0, 256, (H, W, 3), dtype=np.uint8)
+    rc = _ctx(eng, W, H)
+    try:
+        src = rc.upload(img)
+        gw, gh = math.ceil(W / rc.block[0]), math.ceil(H / rc.block[1])
+        part = rc.alloc(gw * gh * 4)
+        rc.launch("luma_partial", src, np.int32(W), np.int32(H), part)
+        got = rc.download(part, (gh, gw), np.float32).sum(dtype=np.float64)
+    finally:
+        rc.free_all()
+    ref = (img.astype(np.float64) @ np.array([0.299, 0.587, 0.114])).sum()
+    assert got == pytest.approx(ref, rel=1e-5)
+
+
+def test_face_restore_copia_solo_la_elipse(eng):
+    W, H, cx, cy, rx, ry = 97, 83, 41.3, 37.7, 22.6, 29.4
+    rng = np.random.default_rng(3)
+    src_img = rng.integers(0, 256, (H, W, 3), dtype=np.uint8)
+    dst_img = np.zeros_like(src_img)
+    rc = _ctx(eng, W, H)
+    try:
+        src, dst = rc.upload(src_img), rc.upload(dst_img)
+        rc.launch("face_restore", dst, src, np.int32(W), np.int32(H), np.float32(cx),
+                  np.float32(cy), np.float32(rx), np.float32(ry))
+        out = rc.download(dst, (H, W, 3), np.uint8)
+    finally:
+        rc.free_all()
+    yy, xx = np.mgrid[0:H, 0:W]
+    d = ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2
+    inside, outside = d < 1 - 1e-4, d > 1 + 1e-4            # se excluye el borde exacto
+    assert np.array_equal(out[inside], src_img[inside])
+    assert not out[outside].any()
+
+
 # ---------------------------------------------------------------- firma Don Bosco
 def test_firma_solo_afecta_borde_inferior(eng):
     img = np.full((300, 400, 3), 128, np.uint8)

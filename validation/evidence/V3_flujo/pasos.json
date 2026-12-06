@@ -1,0 +1,418 @@
+{
+  "proceso": {
+    "id": "86cbdead-16b1-4bdf-ade4-97a3fbf405c6",
+    "requestId": "1478e1a91fbd45578a7937cea76bed65",
+    "userId": "f321b110-05f8-4918-ac70-146a3bbec69a",
+    "filter": "firma_don_bosco",
+    "filterName": "Firma Don Bosco",
+    "params": {},
+    "status": "DONE",
+    "originalPath": "f321b110-05f8-4918-ac70-146a3bbec69a/1478e1a91fbd45578a7937cea76bed65.jpg",
+    "resultPath": "f321b110-05f8-4918-ac70-146a3bbec69a/1478e1a91fbd45578a7937cea76bed65.jpg",
+    "metrics": {
+      "width": 1280,
+      "height": 960,
+      "block": [
+        16,
+        16,
+        1
+      ],
+      "grid": [
+        80,
+        60,
+        1
+      ],
+      "kernelLaunches": 6,
+      "totalThreads": 4055040,
+      "gpuTimeMs": 1.1581,
+      "h2dMs": 4.704,
+      "d2hMs": 1.2695,
+      "launches": [
+        {
+          "grid": [
+            80,
+            60,
+            1
+          ],
+          "block": [
+            16,
+            16,
+            1
+          ],
+          "kernel": "conv2d_u8_f32",
+          "threads": 1228800,
+          "time_ms": 0.5437
+        },
+        {
+          "grid": [
+            80,
+            60,
+            1
+          ],
+          "block": [
+            16,
+            16,
+            1
+          ],
+          "kernel": "f32_to_u8",
+          "threads": 1228800,
+          "time_ms": 0.1126
+        },
+        {
+          "grid": [
+            80,
+            60,
+            1
+          ],
+          "block": [
+            16,
+            16,
+            1
+          ],
+          "kernel": "edge_scrim",
+          "threads": 1228800,
+          "time_ms": 0.0809
+        },
+        {
+          "grid": [
+            54,
+            10,
+            1
+          ],
+          "block": [
+            16,
+            16,
+            1
+          ],
+          "kernel": "conv2d_u8_f32",
+          "threads": 138240,
+          "time_ms": 0.382
+        },
+        {
+          "grid": [
+            54,
+            10,
+            1
+          ],
+          "block": [
+            16,
+            16,
+            1
+          ],
+          "kernel": "f32_to_u8",
+          "threads": 138240,
+          "time_ms": 0.0154
+        },
+        {
+          "grid": [
+            40,
+            9,
+            1
+          ],
+          "block": [
+            16,
+            16,
+            1
+          ],
+          "kernel": "overlay_signature",
+          "threads": 92160,
+          "time_ms": 0.0236
+        }
+      ],
+      "status": "DONE"
+    },
+    "timings": {
+      "decode": 11.431,
+      "encode": 6.754,
+      "gpu_total": 13.896,
+      "queue_wait": 0.301,
+      "service_total": 40.049
+    },
+    "extra": {
+      "firma": {
+        "h": 113.9,
+        "w": 614.4,
+        "x": 622.4,
+        "y": 802.9
+      },
+      "sombra_k": 9
+    },
+    "error": null,
+    "originalUrl": "https://keuzmxjcnaylytydrbvo.supabase.co/storage/v1/object/sign/originals/f321b110-05f8-4918-ac70-146a3bbec69a/1478e1a91fbd45578a7937cea76bed65.jpg?token=<token-redactado>",
+    "resultUrl": "https://keuzmxjcnaylytydrbvo.supabase.co/storage/v1/object/sign/processed/f321b110-05f8-4918-ac70-146a3bbec69a/1478e1a91fbd45578a7937cea76bed65.jpg?token=<token-redactado>",
+    "createdAt": "2026-12-06T19:33:26.169746Z",
+    "finishedAt": "2026-12-06T19:33:27.247298Z"
+  },
+  "post": {
+    "id": "b25b2b9c-9014-4e68-a42f-7bd73f8fa945",
+    "userId": "f321b110-05f8-4918-ac70-146a3bbec69a",
+    "processingId": "86cbdead-16b1-4bdf-ade4-97a3fbf405c6",
+    "caption": "Validación funcional UPSGlam",
+    "imagePath": "f321b110-05f8-4918-ac70-146a3bbec69a/1478e1a91fbd45578a7937cea76bed65.jpg",
+    "imageUrl": "https://keuzmxjcnaylytydrbvo.supabase.co/storage/v1/object/sign/processed/f321b110-05f8-4918-ac70-146a3bbec69a/1478e1a91fbd45578a7937cea76bed65.jpg?token=<token-redactado>",
+    "visibility": "public",
+    "likeCount": 0,
+    "commentCount": 0,
+    "likedByMe": false,
+    "savedByMe": false,
+    "followingAuthor": false,
+    "createdAt": "2026-12-06T19:33:32.093446Z",
+    "author": {
+      "username": "loadtest01_f321b1",
+      "displayName": "Prueba de carga 01",
+      "avatarUrl": null
+    },
+    "gpu": {
+      "filter": "firma_don_bosco",
+      "filterName": "Firma Don Bosco",
+      "width": 1280,
+      "height": 960,
+      "block": [
+        16,
+        16,
+        1
+      ],
+      "grid": [
+        80,
+        60,
+        1
+      ],
+      "kernelLaunches": 6,
+      "totalThreads": 4055040,
+      "gpuTimeMs": 1.1581,
+      "h2dMs": 4.704,
+      "d2hMs": 1.2695,
+      "launches": [
+        {
+          "grid": [
+            80,
+            60,
+            1
+          ],
+          "block": [
+            16,
+            16,
+            1
+          ],
+          "kernel": "conv2d_u8_f32",
+          "threads": 1228800,
+          "time_ms": 0.5437
+        },
+        {
+          "grid": [
+            80,
+            60,
+            1
+          ],
+          "block": [
+            16,
+            16,
+            1
+          ],
+          "kernel": "f32_to_u8",
+          "threads": 1228800,
+          "time_ms": 0.1126
+        },
+        {
+          "grid": [
+            80,
+            60,
+            1
+          ],
+          "block": [
+            16,
+            16,
+            1
+          ],
+          "kernel": "edge_scrim",
+          "threads": 1228800,
+          "time_ms": 0.0809
+        },
+        {
+          "grid": [
+            54,
+            10,
+            1
+          ],
+          "block": [
+            16,
+            16,
+            1
+          ],
+          "kernel": "conv2d_u8_f32",
+          "threads": 138240,
+          "time_ms": 0.382
+        },
+        {
+          "grid": [
+            54,
+            10,
+            1
+          ],
+          "block": [
+            16,
+            16,
+            1
+          ],
+          "kernel": "f32_to_u8",
+          "threads": 138240,
+          "time_ms": 0.0154
+        },
+        {
+          "grid": [
+            40,
+            9,
+            1
+          ],
+          "block": [
+            16,
+            16,
+            1
+          ],
+          "kernel": "overlay_signature",
+          "threads": 92160,
+          "time_ms": 0.0236
+        }
+      ]
+    },
+    "mission": null,
+    "reward": null
+  },
+  "en_feed": {
+    "id": "b25b2b9c-9014-4e68-a42f-7bd73f8fa945",
+    "userId": "f321b110-05f8-4918-ac70-146a3bbec69a",
+    "processingId": "86cbdead-16b1-4bdf-ade4-97a3fbf405c6",
+    "caption": "Validación funcional UPSGlam",
+    "imagePath": "f321b110-05f8-4918-ac70-146a3bbec69a/1478e1a91fbd45578a7937cea76bed65.jpg",
+    "imageUrl": "https://keuzmxjcnaylytydrbvo.supabase.co/storage/v1/object/sign/processed/f321b110-05f8-4918-ac70-146a3bbec69a/1478e1a91fbd45578a7937cea76bed65.jpg?token=<token-redactado>",
+    "visibility": "public",
+    "likeCount": 0,
+    "commentCount": 0,
+    "likedByMe": false,
+    "savedByMe": false,
+    "followingAuthor": false,
+    "createdAt": "2026-12-06T19:33:32.093446Z",
+    "author": {
+      "username": "loadtest01_f321b1",
+      "displayName": "Prueba de carga 01",
+      "avatarUrl": null
+    },
+    "gpu": {
+      "filter": "firma_don_bosco",
+      "filterName": "Firma Don Bosco",
+      "width": 1280,
+      "height": 960,
+      "block": [
+        16,
+        16,
+        1
+      ],
+      "grid": [
+        80,
+        60,
+        1
+      ],
+      "kernelLaunches": 6,
+      "totalThreads": 4055040,
+      "gpuTimeMs": 1.1581,
+      "h2dMs": 4.704,
+      "d2hMs": 1.2695,
+      "launches": [
+        {
+          "grid": [
+            80,
+            60,
+            1
+          ],
+          "block": [
+            16,
+            16,
+            1
+          ],
+          "kernel": "conv2d_u8_f32",
+          "threads": 1228800,
+          "time_ms": 0.5437
+        },
+        {
+          "grid": [
+            80,
+            60,
+            1
+          ],
+          "block": [
+            16,
+            16,
+            1
+          ],
+          "kernel": "f32_to_u8",
+          "threads": 1228800,
+          "time_ms": 0.1126
+        },
+        {
+          "grid": [
+            80,
+            60,
+            1
+          ],
+          "block": [
+            16,
+            16,
+            1
+          ],
+          "kernel": "edge_scrim",
+          "threads": 1228800,
+          "time_ms": 0.0809
+        },
+        {
+          "grid": [
+            54,
+            10,
+            1
+          ],
+          "block": [
+            16,
+            16,
+            1
+          ],
+          "kernel": "conv2d_u8_f32",
+          "threads": 138240,
+          "time_ms": 0.382
+        },
+        {
+          "grid": [
+            54,
+            10,
+            1
+          ],
+          "block": [
+            16,
+            16,
+            1
+          ],
+          "kernel": "f32_to_u8",
+          "threads": 138240,
+          "time_ms": 0.0154
+        },
+        {
+          "grid": [
+            40,
+            9,
+            1
+          ],
+          "block": [
+            16,
+            16,
+            1
+          ],
+          "kernel": "overlay_signature",
+          "threads": 92160,
+          "time_ms": 0.0236
+        }
+      ]
+    },
+    "mission": null,
+    "reward": null
+  },
+  "patch": 200,
+  "delete": 204
+}

@@ -1,0 +1,2 @@
+Fase warmup: ok=20 rechazadas=0 errores=0 mismatches=0
+flow_ms(ok) med=2647.5 p95=3190.35  POST med=1743.4623835  GET med=806.348622

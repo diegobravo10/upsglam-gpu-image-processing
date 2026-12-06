@@ -53,6 +53,8 @@ services:
       SUPABASE_DB_URL: ${SUPABASE_DB_URL}
       SUPABASE_DB_USER: ${SUPABASE_DB_USER}
       SUPABASE_DB_PASSWORD: ${SUPABASE_DB_PASSWORD}
+      # Conexiones R2DBC simultáneas a PostgreSQL (ver load-tests/results/ANALISIS.md)
+      SPRING_R2DBC_POOL_MAX_SIZE: ${R2DBC_POOL_MAX_SIZE:-10}
       SUPABASE_ORIGINALS_BUCKET: ${SUPABASE_ORIGINALS_BUCKET:-originals}
       SUPABASE_PROCESSED_BUCKET: ${SUPABASE_PROCESSED_BUCKET:-processed}
       SUPABASE_SIGNED_URL_TTL: ${SUPABASE_SIGNED_URL_TTL:-3600}
@@ -77,7 +79,8 @@ services:
     profiles: ["public"]
     command: tunnel --no-autoupdate run --url http://backend:8080
     environment:
-      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?Falta CLOUDFLARE_TUNNEL_TOKEN en .env}
+      # Sin ":?": la validación obligatoria rompía `docker compose up` para quien no usa el túnel.
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
     depends_on:
       - backend
     networks: [upsglam-net]

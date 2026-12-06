@@ -1,0 +1,144 @@
+{
+  "id": "05bd8b86-c010-4f9a-90c5-c2c57a46561a",
+  "requestId": "83e31ea88bae42c1ae31c7deb670514f",
+  "userId": "f321b110-05f8-4918-ac70-146a3bbec69a",
+  "filter": "firma_don_bosco",
+  "filterName": "Firma Don Bosco",
+  "params": {},
+  "status": "DONE",
+  "originalPath": "f321b110-05f8-4918-ac70-146a3bbec69a/83e31ea88bae42c1ae31c7deb670514f.jpg",
+  "resultPath": "f321b110-05f8-4918-ac70-146a3bbec69a/83e31ea88bae42c1ae31c7deb670514f.jpg",
+  "metrics": {
+    "width": 1280,
+    "height": 960,
+    "block": [
+      16,
+      16,
+      1
+    ],
+    "grid": [
+      80,
+      60,
+      1
+    ],
+    "kernelLaunches": 6,
+    "totalThreads": 4055040,
+    "gpuTimeMs": 5.0156,
+    "h2dMs": 1.9533,
+    "d2hMs": 1.4375,
+    "launches": [
+      {
+        "grid": [
+          80,
+          60,
+          1
+        ],
+        "block": [
+          16,
+          16,
+          1
+        ],
+        "kernel": "conv2d_u8_f32",
+        "threads": 1228800,
+        "time_ms": 3.0587
+      },
+      {
+        "grid": [
+          80,
+          60,
+          1
+        ],
+        "block": [
+          16,
+          16,
+          1
+        ],
+        "kernel": "f32_to_u8",
+        "threads": 1228800,
+        "time_ms": 1.4244
+      },
+      {
+        "grid": [
+          80,
+          60,
+          1
+        ],
+        "block": [
+          16,
+          16,
+          1
+        ],
+        "kernel": "edge_scrim",
+        "threads": 1228800,
+        "time_ms": 0.0829
+      },
+      {
+        "grid": [
+          54,
+          10,
+          1
+        ],
+        "block": [
+          16,
+          16,
+          1
+        ],
+        "kernel": "conv2d_u8_f32",
+        "threads": 138240,
+        "time_ms": 0.4127
+      },
+      {
+        "grid": [
+          54,
+          10,
+          1
+        ],
+        "block": [
+          16,
+          16,
+          1
+        ],
+        "kernel": "f32_to_u8",
+        "threads": 138240,
+        "time_ms": 0.0143
+      },
+      {
+        "grid": [
+          40,
+          9,
+          1
+        ],
+        "block": [
+          16,
+          16,
+          1
+        ],
+        "kernel": "overlay_signature",
+        "threads": 92160,
+        "time_ms": 0.0225
+      }
+    ],
+    "status": "DONE"
+  },
+  "timings": {
+    "decode": 11.551,
+    "encode": 7.402,
+    "gpu_total": 14.141,
+    "queue_wait": 0.258,
+    "service_total": 37.421
+  },
+  "extra": {
+    "firma": {
+      "h": 113.9,
+      "w": 614.4,
+      "x": 622.4,
+      "y": 802.9
+    },
+    "sombra_k": 9
+  },
+  "error": null,
+  "originalUrl": "https://keuzmxjcnaylytydrbvo.supabase.co/storage/v1/object/sign/originals/f321b110-05f8-4918-ac70-146a3bbec69a/83e31ea88bae42c1ae31c7deb670514f.jpg?token=<token-redactado>",
+  "resultUrl": "https://keuzmxjcnaylytydrbvo.supabase.co/storage/v1/object/sign/processed/f321b110-05f8-4918-ac70-146a3bbec69a/83e31ea88bae42c1ae31c7deb670514f.jpg?token=<token-redactado>",
+  "createdAt": "2026-12-06T19:33:22.725762Z",
+  "finishedAt": "2026-12-06T19:33:23.806447Z"
+}

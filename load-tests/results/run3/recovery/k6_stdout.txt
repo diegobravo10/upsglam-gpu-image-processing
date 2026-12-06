@@ -1,0 +1,2 @@
+Fase recovery: ok=38 rechazadas=0 errores=0 mismatches=0
+flow_ms(ok) med=2705.5 p95=3592.8999999999996  POST med=1673.133943  GET med=1071.4088849999998

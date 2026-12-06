@@ -1,0 +1,42 @@
+[
+  {
+    "index": 1,
+    "email": "loadtest01@upsglam.test",
+    "id": "f321b110-05f8-4918-ac70-146a3bbec69a"
+  },
+  {
+    "index": 2,
+    "email": "loadtest02@upsglam.test",
+    "id": "6f2bca67-31a9-45a9-98c3-f7ccd40f88a7"
+  },
+  {
+    "index": 3,
+    "email": "loadtest03@upsglam.test",
+    "id": "b92fa296-45a9-4806-9c70-21c68485a8a4"
+  },
+  {
+    "index": 4,
+    "email": "loadtest04@upsglam.test",
+    "id": "62bf6de9-83d9-4ce2-b37a-f35e9887bb8b"
+  },
+  {
+    "index": 5,
+    "email": "loadtest05@upsglam.test",
+    "id": "826fb991-0ff1-403c-9d96-fcc7dd4078f6"
+  },
+  {
+    "index": 6,
+    "email": "loadtest06@upsglam.test",
+    "id": "0184566f-4a81-43b3-b092-006657d8278e"
+  },
+  {
+    "index": 7,
+    "email": "loadtest07@upsglam.test",
+    "id": "e212c7fa-b046-48f8-ad74-f7769bdc67b6"
+  },
+  {
+    "index": 8,
+    "email": "loadtest08@upsglam.test",
+    "id": "c5954313-b471-4c81-9752-90dca52306cb"
+  }
+]

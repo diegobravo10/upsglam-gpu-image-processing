@@ -1,0 +1,284 @@
+{
+  "started_at": "2026-12-06T14:32:44",
+  "api": "http://localhost:8080",
+  "results": [
+    {
+      "id": "V1",
+      "name": "Filtros y efecto UPS",
+      "inputs": "Pruebas unitarias GPU con entradas pequeñas de resultado conocido (impulso, constante, referencia antes del recorte, región afectada de la composición UPS) + los seis filtros oficiales por la API con fotos representativas 1280×960 (catedral y retrato).",
+      "steps": [
+        "`docker exec upsglam-gpu python -m pytest -v` (tests/test_filters.py y tests/test_service.py)",
+        "POST /api/process con cada filtro oficial y descarga del resultado desde la URL firmada"
+      ],
+      "expected": "Todas las pruebas unitarias pasan; los 6 filtros responden DONE, conservan 1280×960, el resultado difiere de la entrada y trae métricas GPU.",
+      "obtained": "pytest: ============================== 49 passed in 2.25s ==============================. API: media DONE 2 kernels 1.1346 ms; nitidez DONE 2 kernels 4.438 ms; laplaciano DONE 3 kernels 0.7629 ms; montaje_don_bosco DONE 7 kernels 6.1884 ms; firma_don_bosco DONE 6 kernels 1.2644 ms; comic DONE 3 kernels 1.0233 ms",
+      "evidence": [
+        "validation/evidence/V1_filtros/pytest_gpu.txt",
+        "validation/evidence/V1_filtros/media_resultado.jpg",
+        "validation/evidence/V1_filtros/media_original.jpg",
+        "validation/evidence/V1_filtros/nitidez_resultado.jpg",
+        "validation/evidence/V1_filtros/nitidez_original.jpg",
+        "validation/evidence/V1_filtros/laplaciano_resultado.jpg",
+        "validation/evidence/V1_filtros/laplaciano_original.jpg",
+        "validation/evidence/V1_filtros/montaje_don_bosco_resultado.jpg",
+        "validation/evidence/V1_filtros/montaje_don_bosco_original.jpg",
+        "validation/evidence/V1_filtros/firma_don_bosco_resultado.jpg",
+        "validation/evidence/V1_filtros/firma_don_bosco_original.jpg",
+        "validation/evidence/V1_filtros/comic_resultado.jpg",
+        "validation/evidence/V1_filtros/comic_original.jpg",
+        "validation/evidence/V1_filtros/resumen_api.json"
+      ],
+      "checks": {
+        "pytest_sin_fallos": true,
+        "media_DONE": true,
+        "media_1280x960": true,
+        "media_difiere_de_la_entrada": true,
+        "media_metricas": true,
+        "nitidez_DONE": true,
+        "nitidez_1280x960": true,
+        "nitidez_difiere_de_la_entrada": true,
+        "nitidez_metricas": true,
+        "laplaciano_DONE": true,
+        "laplaciano_1280x960": true,
+        "laplaciano_difiere_de_la_entrada": true,
+        "laplaciano_metricas": true,
+        "montaje_don_bosco_DONE": true,
+        "montaje_don_bosco_1280x960": true,
+        "montaje_don_bosco_difiere_de_la_entrada": true,
+        "montaje_don_bosco_metricas": true,
+        "firma_don_bosco_DONE": true,
+        "firma_don_bosco_1280x960": true,
+        "firma_don_bosco_difiere_de_la_entrada": true,
+        "firma_don_bosco_metricas": true,
+        "comic_DONE": true,
+        "comic_1280x960": true,
+        "comic_difiere_de_la_entrada": true,
+        "comic_metricas": true
+      },
+      "passed": true,
+      "duration_s": 30.5
+    },
+    {
+      "id": "V2",
+      "name": "Uso real de GPU",
+      "inputs": "Una solicitud identificable (firma_don_bosco, 1280×960) enviada por la API.",
+      "steps": [
+        "POST /api/process",
+        "Buscar su request_id en el log JSON del servicio GPU",
+        "Comparar dispositivo, kernels, grid/bloque/hilos del log con lo devuelto por la API",
+        "`docker exec upsglam-gpu nvidia-smi`"
+      ],
+      "expected": "El log del servicio muestra request_received → request_queued → gpu_start → gpu_done (dispositivo NVIDIA, kernels propios lanzados, grid, bloque, hilos, tiempo con eventos CUDA) → request_finished con el MISMO request_id y user_id; los valores coinciden con la API; health indica cpu_fallback=false.",
+      "obtained": "request_id 83e31ea88bae42c1ae31c7deb670514f: eventos ['request_received', 'request_queued', 'gpu_start', 'gpu_done', 'request_finished']; dispositivo NVIDIA GeForce RTX 4070 Laptop GPU; kernels ['conv2d_u8_f32', 'f32_to_u8', 'edge_scrim', 'conv2d_u8_f32', 'f32_to_u8', 'overlay_signature']; grid [80, 60, 1] bloque [16, 16, 1]; hilos 4055040; 5.0156 ms (eventos CUDA).",
+      "evidence": [
+        "validation/evidence/V2_gpu/log_83e31ea88bae42c1ae31c7deb670514f.json",
+        "validation/evidence/V2_gpu/respuesta_api.json",
+        "validation/evidence/V2_gpu/health.json",
+        "validation/evidence/V2_gpu/nvidia-smi_contenedor.txt"
+      ],
+      "checks": {
+        "secuencia_de_eventos": true,
+        "dispositivo_nvidia": true,
+        "kernels_propios_log=api": true,
+        "grid_y_bloque_log=api": true,
+        "hilos_log=api": true,
+        "tiempo_gpu_log=api": true,
+        "user_id_en_log": true,
+        "sin_respaldo_cpu": true
+      },
+      "passed": true,
+      "duration_s": 3.4
+    },
+    {
+      "id": "V3",
+      "name": "Flujo completo (API que usa la APK)",
+      "inputs": "Cuenta loadtest01; foto 1280×960; filtro firma_don_bosco.",
+      "steps": [
+        "Iniciar sesión (Supabase Auth)",
+        "Cargar y procesar: POST /api/process",
+        "Visualizar: originalUrl y resultUrl firmadas",
+        "Descargar/guardar el resultado",
+        "Publicar: POST /api/posts {processingId}",
+        "Consultar: GET /api/feed y GET /api/posts/{id}",
+        "Descargar la imagen publicada desde el feed",
+        "Gestionar: PATCH y DELETE de la publicación propia"
+      ],
+      "expected": "Cada paso responde 2xx; la publicación aparece en el feed con la misma imagen procesada; editar y eliminar la publicación propia funciona.",
+      "obtained": "process 200 DONE → post 201 → en feed: True (imagen idéntica: True) → PATCH 200 → DELETE 204 → GET 404.",
+      "evidence": [
+        "validation/evidence/V3_flujo/resultado_descargado.jpg",
+        "validation/evidence/V3_flujo/pasos.json"
+      ],
+      "checks": {
+        "procesar_200_DONE": true,
+        "original_visible": true,
+        "resultado_descargado": true,
+        "publicar_2xx": true,
+        "aparece_en_feed": true,
+        "imagen_del_feed=resultado": true,
+        "editar_propia_2xx": true,
+        "eliminar_propia_2xx": true,
+        "ya_no_esta": true
+      },
+      "passed": true,
+      "duration_s": 9.9
+    },
+    {
+      "id": "V4",
+      "name": "Aislamiento entre usuarios (solicitudes simultáneas)",
+      "inputs": "Dos cuentas (loadtest01 y loadtest02) con imágenes distintas del mismo tamaño; 6 solicitudes de cada una enviadas a la vez (12 concurrentes, intercaladas).",
+      "steps": [
+        "Lanzar las 12 solicitudes en paralelo",
+        "Descargar cada resultado",
+        "Comparar userId y SHA-256 con la referencia validada de la imagen de cada cuenta",
+        "La cuenta B intenta consultar una solicitud de A (GET /api/requests/{id})"
+      ],
+      "expected": "Cada respuesta pertenece a la cuenta que la envió y su imagen es exactamente la referencia de SU imagen; B recibe 404 al consultar la solicitud de A.",
+      "obtained": "12/12 DONE; userId correcto 12/12; SHA-256 = referencia 12/12; espera máx. en cola GPU 26.627 ms (hubo concurrencia real); B→solicitud de A: HTTP 404.",
+      "evidence": [
+        "validation/evidence/V4_aislamiento/resultados.json"
+      ],
+      "checks": {
+        "todas_DONE": true,
+        "userId_correcto_en_todas": true,
+        "imagen_correcta_en_todas": true,
+        "request_ids_unicos": true,
+        "B_no_ve_solicitud_de_A": true
+      },
+      "passed": true,
+      "duration_s": 8.6
+    },
+    {
+      "id": "V5",
+      "name": "Entradas inválidas y continuidad del servicio",
+      "inputs": "(a) texto renombrado a .jpg; (b) imagen de 5000×200 px (lado > 4096); (c) PNG de ruido > 10 MB; (d) filtro 'no_existe'; (e) media con k=4 (par); (f) media con k=99 (fuera de rango); (g) parámetro desconocido; (h) params que no es JSON; luego una solicitud válida.",
+      "steps": [
+        "Enviar cada entrada por POST /api/process",
+        "Registrar HTTP, código y mensaje",
+        "Enviar una solicitud válida y consultar /health del servicio GPU"
+      ],
+      "expected": "(a) 415 UNSUPPORTED_FORMAT; (b) 413 IMAGE_DIMENSIONS; (c) 413 FILE_TOO_LARGE; (d) 400 UNKNOWN_FILTER; (e)(f)(g)(h) 422 INVALID_PARAMS; mensajes claros; después la solicitud válida responde 200 DONE y el servicio sigue sano.",
+      "obtained": "a_txt_renombrado: 415 UNSUPPORTED_FORMAT; b_dimensiones: 413 IMAGE_DIMENSIONS; c_archivo_grande: 413 FILE_TOO_LARGE; d_filtro_desconocido: 400 UNKNOWN_FILTER; e_k_par: 422 INVALID_PARAMS; f_k_fuera_de_rango: 422 INVALID_PARAMS; g_parametro_desconocido: 422 INVALID_PARAMS; h_params_no_json: 422 INVALID_PARAMS; valida_despues: 200 DONE",
+      "evidence": [
+        "validation/evidence/V5_entradas_invalidas/resultados.json"
+      ],
+      "checks": {
+        "a_txt_renombrado": true,
+        "b_dimensiones": true,
+        "c_archivo_grande": true,
+        "d_filtro_desconocido": true,
+        "e_k_par": true,
+        "f_k_fuera_de_rango": true,
+        "g_parametro_desconocido": true,
+        "h_params_no_json": true,
+        "valida_despues_200_DONE": true,
+        "servicio_sano": true,
+        "mensajes_no_vacios": true
+      },
+      "passed": true,
+      "duration_s": 14.0
+    },
+    {
+      "id": "V6",
+      "name": "Acceso y funciones sociales entre dos sesiones",
+      "inputs": "Sesión A (loadtest01, dueña) y sesión B (loadtest02); A suscrita a Supabase Realtime como la app.",
+      "steps": [
+        "A procesa y publica; B intenta editar/eliminar la publicación de A y publicar con el procesamiento de A",
+        "B intenta leer, subir y sobrescribir archivos en la carpeta de A en Storage con su JWT",
+        "B da like y comenta; A recibe los eventos por Realtime y ve los contadores actualizados",
+        "B intenta borrar el comentario de A; B quita su like"
+      ],
+      "expected": "Toda acción de B sobre recursos de A es rechazada (4xx) y A no pierde nada; los archivos privados de A no son legibles por B, pero la imagen publicada sí; like y comentario llegan a A por Realtime en segundos y los contadores cambian.",
+      "obtained": "Storage B→A: leer original 400, leer resultado privado 400, subir 400, sobrescribir 400, borrar 400 (archivo intacto: True); B lee la imagen ya publicada: 200. Post de A: B PATCH 404, DELETE 404, publicar proc. ajeno 404. Realtime: like en 0.41 s, comentario en 0.49 s; contadores likes=1 comentarios=2; B borra comentario de A: 404; unlike → likes=0.",
+      "evidence": [
+        "validation/evidence/V6_acceso_social/resultados.json"
+      ],
+      "checks": {
+        "B_no_lee_original_de_A": true,
+        "B_no_lee_resultado_privado_de_A": true,
+        "A_lee_su_original": true,
+        "B_no_sube_en_carpeta_de_A": true,
+        "B_no_sobrescribe_resultado_de_A": true,
+        "resultado_de_A_intacto": true,
+        "B_no_edita_post_de_A": true,
+        "B_no_elimina_post_de_A": true,
+        "B_no_publica_procesamiento_de_A": true,
+        "B_lee_imagen_publicada": true,
+        "A_suscrito_a_realtime": true,
+        "like_2xx": true,
+        "like_llega_a_A_por_realtime": true,
+        "comentario_2xx": true,
+        "comentario_llega_a_A_por_realtime": true,
+        "contador_likes_1": true,
+        "contador_comentarios_2": true,
+        "B_no_borra_comentario_de_A": true,
+        "unlike_actualiza_contador": true
+      },
+      "passed": true,
+      "duration_s": 17.9
+    },
+    {
+      "id": "V7",
+      "name": "Historial, métricas y modelo relacional",
+      "inputs": "Solicitud de A (firma_don_bosco, 1280×960).",
+      "steps": [
+        "POST /api/process",
+        "GET /api/me/history (A) y GET /api/me/history (B)",
+        "Leer la fila de processing_requests directamente en PostgreSQL",
+        "Contrastar con la línea gpu_done del log del servicio GPU (mismo request_id)",
+        "Recalcular grid = ⌈W/16⌉×⌈H/16⌉ y hilos = Σ bloque×grid de cada lanzamiento"
+      ],
+      "expected": "La fila queda asociada al usuario, filtro, imagen original y resultado correctos; persisten bloque, grid, hilos, tiempo GPU y estado; coinciden con el log; A ve su solicitud y B no.",
+      "obtained": "Fila 5da11f55-5431-44b8-ad48-0128578735d7: user_id A, filtro firma_don_bosco, estado DONE, 1280×960, bloque [16, 16, 1], grid [80, 60, 1], 6 kernels, hilos 4055040 (recalculado 4055040), 5.2193 ms; log GPU: grid [80, 60, 1], hilos 4055040, 5.2193 ms. En historial de A: True; en el de B: False.",
+      "evidence": [
+        "validation/evidence/V7_historial/fila_processing_requests.json",
+        "validation/evidence/V7_historial/historial_A_item.json",
+        "validation/evidence/V7_historial/log_gpu_done.json"
+      ],
+      "checks": {
+        "en_historial_de_A": true,
+        "historial_con_original_resultado_filtro": true,
+        "no_en_historial_de_B": true,
+        "fila_user_id=A": true,
+        "fila_filtro": true,
+        "fila_rutas_en_carpeta_de_A": true,
+        "fila_estado_DONE": true,
+        "persisten_bloque_grid_hilos_tiempo": true,
+        "grid=ceil(W/16)xceil(H/16)": true,
+        "hilos=Σlanzamientos": true,
+        "bd=log_servicio(grid,bloque,hilos)": true,
+        "bd=log_servicio(tiempo_gpu)": true
+      },
+      "passed": true,
+      "duration_s": 24.5
+    },
+    {
+      "id": "V8",
+      "name": "Recuperación tras una solicitud fallida",
+      "inputs": "Solicitud inválida que llega al servicio GPU (media con k=4) seguida de una válida.",
+      "steps": [
+        "POST /api/process inválida",
+        "POST /api/process válida",
+        "Consultar ambas en el historial y en PostgreSQL",
+        "Revisar el log del servicio GPU"
+      ],
+      "expected": "La fallida responde 422, queda como FAILED con el error y SIN métricas GPU (null, no inventadas); la siguiente válida responde 200 DONE con métricas; el servicio sigue sano.",
+      "obtained": "Inválida: HTTP 422 INVALID_PARAMS → fila FAILED con error {'code': 'INVALID_PARAMS', 'message': \"'k' debe ser impar (recibido 4)\"} y gpu_time_ms=None; válida: HTTP 200 DONE (1.493 ms GPU).",
+      "evidence": [
+        "validation/evidence/V8_recuperacion/resultados.json"
+      ],
+      "checks": {
+        "fallida_422": true,
+        "fallida_FAILED_en_bd": true,
+        "fallida_con_error": true,
+        "fallida_sin_metricas_inventadas": true,
+        "fallida_visible_como_FAILED_en_historial": true,
+        "valida_200_DONE": true,
+        "valida_con_metricas": true,
+        "log_registra_el_rechazo": true
+      },
+      "passed": true,
+      "duration_s": 8.8
+    }
+  ]
+}

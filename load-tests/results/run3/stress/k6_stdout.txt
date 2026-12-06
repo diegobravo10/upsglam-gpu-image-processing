@@ -1,0 +1,2 @@
+Fase stress: ok=4218 rechazadas=0 errores=0 mismatches=0
+flow_ms(ok) med=5703 p95=9381.899999999998  POST med=4756.7051415000005  GET med=741.72797

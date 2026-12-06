@@ -1,0 +1,19 @@
+{
+  "status": "ok",
+  "gpu": {
+    "gpu": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "compute_capability": "8.9",
+    "total_memory_mb": 8187,
+    "free_memory_mb": 7052,
+    "cuda_driver_version": 13040,
+    "max_threads_per_block": 1024,
+    "kernel_compile_s": 1.276
+  },
+  "gpu_error": null,
+  "queue": {
+    "size": 0,
+    "capacity": 16,
+    "processing": null
+  },
+  "cpu_fallback": false
+}

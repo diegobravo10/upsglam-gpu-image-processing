@@ -1,0 +1,19 @@
+t,container,cpu_percent,mem_usage
+1796576868.422,upsglam-backend,0.13,383MiB / 7.61GiB
+1796576868.422,upsglam-gpu,0.20,198.1MiB / 7.61GiB
+1796576873.009,upsglam-backend,0.84,384.5MiB / 7.61GiB
+1796576873.009,upsglam-gpu,0.38,198.1MiB / 7.61GiB
+1796576877.373,upsglam-backend,6.41,385.7MiB / 7.61GiB
+1796576877.373,upsglam-gpu,0.21,198.1MiB / 7.61GiB
+1796576880.957,upsglam-backend,9.09,386.5MiB / 7.61GiB
+1796576880.957,upsglam-gpu,6.45,198.2MiB / 7.61GiB
+1796576885.544,upsglam-backend,11.17,386.4MiB / 7.61GiB
+1796576885.544,upsglam-gpu,0.29,198.1MiB / 7.61GiB
+1796576890.137,upsglam-backend,11.49,387.3MiB / 7.61GiB
+1796576890.137,upsglam-gpu,0.25,198.2MiB / 7.61GiB
+1796576894.734,upsglam-backend,6.92,388MiB / 7.61GiB
+1796576894.734,upsglam-gpu,7.63,198.4MiB / 7.61GiB
+1796576898.753,upsglam-backend,1.38,387.8MiB / 7.61GiB
+1796576898.753,upsglam-gpu,0.23,198.2MiB / 7.61GiB
+1796576903.341,upsglam-backend,0.86,388.3MiB / 7.61GiB
+1796576903.341,upsglam-gpu,0.23,198.2MiB / 7.61GiB

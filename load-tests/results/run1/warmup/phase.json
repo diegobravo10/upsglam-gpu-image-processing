@@ -1,0 +1,15 @@
+{
+  "run": "run1",
+  "phase": "warmup",
+  "started_at": "2026-12-06T17:07:46.834+00:00",
+  "ended_at": "2026-12-06T17:08:22.838+00:00",
+  "duration_s": 36.9,
+  "k6_exit_code": 0,
+  "stop_condition_reached": false,
+  "k6_image": "grafana/k6:2.4.0",
+  "api_url": "http://host.docker.internal:8080",
+  "extra_env": {
+    "THINK_S": "0.5",
+    "MAX_STRESS_VUS": "48"
+  }
+}

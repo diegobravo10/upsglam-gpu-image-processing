@@ -1,0 +1,49 @@
+run,stage,request,count,status_2xx,status_503,status_other,med_ms,p95_ms
+exp_pool10,probe,GET resultado (Storage),942,942,0,0,847.304172,1311.0701977499998
+exp_pool10,probe,POST /api/process,950,942,8,0,4764.3468675,7074.157594449998
+exp_pool15,probe,GET resultado (Storage),1286,1286,0,0,779.7836255,1316.055839
+exp_pool15,probe,POST /api/process,1301,1286,14,1,3006.387282,5222.451763
+run1,load_L1_2vu,GET resultado (Storage),38,38,0,0,1136.086304,1304.9096944
+run1,load_L1_2vu,POST /api/process,38,38,0,0,1715.666996,2073.157591
+run1,load_L2_4vu,GET resultado (Storage),78,78,0,0,909.293701,1281.7138962999998
+run1,load_L2_4vu,POST /api/process,78,78,0,0,1627.5325659999999,2265.594651599999
+run1,load_L3_8vu,GET resultado (Storage),157,157,0,0,1060.945434,1391.3953597999998
+run1,load_L3_8vu,POST /api/process,157,157,0,0,1558.882864,2361.5670052
+run1,recovery_2vu,GET resultado (Storage),39,39,0,0,936.056984,1324.3247512
+run1,recovery_2vu,POST /api/process,39,39,0,0,1784.892782,2053.2033724
+run1,stress_016vu,GET resultado (Storage),379,379,0,0,979.409415,1312.7025875
+run1,stress_024vu,GET resultado (Storage),528,528,0,0,932.4154295,1313.393913
+run1,stress_032vu,GET resultado (Storage),704,704,0,0,827.3319865,1309.0793909
+run1,stress_040vu,GET resultado (Storage),844,844,0,0,758.6620215,1321.5313030999998
+run1,stress_048vu,GET resultado (Storage),477,477,0,0,787.264028,1327.3371415999998
+run1,stress_016vu,POST /api/process,384,384,0,0,1540.4835795,2041.8797306499996
+run1,stress_024vu,POST /api/process,530,530,0,0,1572.96829,2158.2572228999993
+run1,stress_032vu,POST /api/process,711,711,0,0,1570.32562,2082.2951654999997
+run1,stress_040vu,POST /api/process,846,846,0,0,1676.2003694999999,2150.462199
+run1,stress_048vu,POST /api/process,465,465,0,0,1809.305143,2305.817895399998
+run2,load_L1_2vu,GET resultado (Storage),40,40,0,0,840.2382415,1504.2530690499998
+run2,load_L1_2vu,POST /api/process,40,40,0,0,1671.7689915,2029.84509945
+run2,load_L2_4vu,GET resultado (Storage),78,78,0,0,730.5428885,1824.177951799998
+run2,load_L2_4vu,POST /api/process,78,78,0,0,1562.0513885,2081.3219412999997
+run2,load_L3_8vu,GET resultado (Storage),168,168,0,0,742.7031675,1312.85226465
+run2,load_L3_8vu,POST /api/process,168,168,0,0,1533.957742,2135.7501719500005
+run3,recovery_2vu,GET resultado (Storage),38,38,0,0,1071.4088849999998,1294.7963194
+run3,recovery_2vu,POST /api/process,38,38,0,0,1673.133943,2623.9404585
+run3,stress_032vu,GET resultado (Storage),743,743,0,0,879.714285,1377.3571607
+run3,stress_048vu,GET resultado (Storage),915,915,0,0,807.926066,1306.6337459999997
+run3,stress_064vu,GET resultado (Storage),951,951,0,0,705.912403,1300.482477
+run3,stress_080vu,GET resultado (Storage),953,953,0,0,650.984499,1297.455861
+run3,stress_096vu,GET resultado (Storage),957,957,0,0,670.175,1301.7136404
+run3,stress_112vu,GET resultado (Storage),954,954,0,0,740.6373619999999,1311.0514949999997
+run3,stress_128vu,GET resultado (Storage),963,963,0,0,760.787826,1308.7650499
+run3,stress_144vu,GET resultado (Storage),964,964,0,0,738.885261,1309.9291369999999
+run3,stress_160vu,GET resultado (Storage),604,604,0,0,764.1645925,1310.5738866000002
+run3,stress_032vu,POST /api/process,753,753,0,0,1660.449286,2156.743989
+run3,stress_048vu,POST /api/process,924,924,0,0,2002.467933,2924.1777088999997
+run3,stress_064vu,POST /api/process,958,958,0,0,2948.6005635,3921.3192929499996
+run3,stress_080vu,POST /api/process,948,948,0,0,3995.6936435,4873.275915249999
+run3,stress_096vu,POST /api/process,955,955,0,0,4901.987629,5784.9315591
+run3,stress_112vu,POST /api/process,960,960,0,0,5784.016464,6749.5039999499995
+run3,stress_128vu,POST /api/process,961,961,0,0,6748.581032,7811.610862
+run3,stress_144vu,POST /api/process,956,956,0,0,7796.139252,8841.703868749999
+run3,stress_160vu,POST /api/process,591,591,0,0,8413.075353,8977.4438045

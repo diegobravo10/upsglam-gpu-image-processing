@@ -1,0 +1,163 @@
+{
+  "scenario": {
+    "filter": "firma_don_bosco",
+    "params": {},
+    "output_format": "jpeg",
+    "width": 1280,
+    "height": 960
+  },
+  "images": {
+    "img01_catedral_orig.jpg": {
+      "user_index": 1,
+      "user_id": "f321b110-05f8-4918-ac70-146a3bbec69a",
+      "sha256": "3cc190c832a283771c849e8038fd0a9431f4e59844bb58687451a5af710f4abc",
+      "bytes": 224580,
+      "request_ids": "023d9893b5554fe396ec9ddb6f30a233",
+      "gpu_time_ms": 1.281,
+      "checks": {
+        "status_DONE": true,
+        "userId_correcto": true,
+        "filtro_correcto": true,
+        "dimensiones": true,
+        "metricas_no_nulas": true,
+        "hilos=suma_lanzamientos": true,
+        "determinista_2_ejecuciones": true,
+        "difiere_de_la_entrada": true
+      },
+      "valid": true
+    },
+    "img02_catedral_espejo_h.jpg": {
+      "user_index": 2,
+      "user_id": "6f2bca67-31a9-45a9-98c3-f7ccd40f88a7",
+      "sha256": "9124e894877cfacbbeab2452b37d2eaa48a65f3de074515d80df6f2e7c3f61cf",
+      "bytes": 225094,
+      "request_ids": "26c419441116498180eaa15beb47f92f",
+      "gpu_time_ms": 1.3046,
+      "checks": {
+        "status_DONE": true,
+        "userId_correcto": true,
+        "filtro_correcto": true,
+        "dimensiones": true,
+        "metricas_no_nulas": true,
+        "hilos=suma_lanzamientos": true,
+        "determinista_2_ejecuciones": true,
+        "difiere_de_la_entrada": true
+      },
+      "valid": true
+    },
+    "img03_catedral_espejo_v.jpg": {
+      "user_index": 3,
+      "user_id": "b92fa296-45a9-4806-9c70-21c68485a8a4",
+      "sha256": "6e1efe427420ee4ea4420f1b523a0d1565f33697dc4199a670f7fc617618e5b2",
+      "bytes": 233977,
+      "request_ids": "c25f00746026420b8470df3039d3db58",
+      "gpu_time_ms": 9.4392,
+      "checks": {
+        "status_DONE": true,
+        "userId_correcto": true,
+        "filtro_correcto": true,
+        "dimensiones": true,
+        "metricas_no_nulas": true,
+        "hilos=suma_lanzamientos": true,
+        "determinista_2_ejecuciones": true,
+        "difiere_de_la_entrada": true
+      },
+      "valid": true
+    },
+    "img04_catedral_rot180.jpg": {
+      "user_index": 4,
+      "user_id": "62bf6de9-83d9-4ce2-b37a-f35e9887bb8b",
+      "sha256": "36c7a59007bed47e637c62b2f73af38cad0fc81fae17fceccc9813d612621806",
+      "bytes": 233648,
+      "request_ids": "e7294a64f3794a3184d6285bee38e9a1",
+      "gpu_time_ms": 1.1704,
+      "checks": {
+        "status_DONE": true,
+        "userId_correcto": true,
+        "filtro_correcto": true,
+        "dimensiones": true,
+        "metricas_no_nulas": true,
+        "hilos=suma_lanzamientos": true,
+        "determinista_2_ejecuciones": true,
+        "difiere_de_la_entrada": true
+      },
+      "valid": true
+    },
+    "img05_joven_orig.jpg": {
+      "user_index": 5,
+      "user_id": "826fb991-0ff1-403c-9d96-fcc7dd4078f6",
+      "sha256": "1c8640f75ff402489d362d34a1b71f3cb707d7451dddb7b1c550f2bf8b5a7fc5",
+      "bytes": 159816,
+      "request_ids": "56ee31e0aee64788942f7e685d507bea",
+      "gpu_time_ms": 1.2349,
+      "checks": {
+        "status_DONE": true,
+        "userId_correcto": true,
+        "filtro_correcto": true,
+        "dimensiones": true,
+        "metricas_no_nulas": true,
+        "hilos=suma_lanzamientos": true,
+        "determinista_2_ejecuciones": true,
+        "difiere_de_la_entrada": true
+      },
+      "valid": true
+    },
+    "img06_joven_espejo_h.jpg": {
+      "user_index": 6,
+      "user_id": "0184566f-4a81-43b3-b092-006657d8278e",
+      "sha256": "b345ad3f1189a52b2c03cf2c27557ee2bc67b68fee8c7388594d80cb513cf17c",
+      "bytes": 159999,
+      "request_ids": "bb15d7827fad46848cbe82343ede98ee",
+      "gpu_time_ms": 7.4957,
+      "checks": {
+        "status_DONE": true,
+        "userId_correcto": true,
+        "filtro_correcto": true,
+        "dimensiones": true,
+        "metricas_no_nulas": true,
+        "hilos=suma_lanzamientos": true,
+        "determinista_2_ejecuciones": true,
+        "difiere_de_la_entrada": true
+      },
+      "valid": true
+    },
+    "img07_joven_espejo_v.jpg": {
+      "user_index": 7,
+      "user_id": "e212c7fa-b046-48f8-ad74-f7769bdc67b6",
+      "sha256": "771275336fb9e20304724f099bf15dc24869e88497e7eb4a200dbb1ed2b255c7",
+      "bytes": 173424,
+      "request_ids": "029c0fb5800245d98de4296eb98411fc",
+      "gpu_time_ms": 1.2524,
+      "checks": {
+        "status_DONE": true,
+        "userId_correcto": true,
+        "filtro_correcto": true,
+        "dimensiones": true,
+        "metricas_no_nulas": true,
+        "hilos=suma_lanzamientos": true,
+        "determinista_2_ejecuciones": true,
+        "difiere_de_la_entrada": true
+      },
+      "valid": true
+    },
+    "img08_joven_rot180.jpg": {
+      "user_index": 8,
+      "user_id": "c5954313-b471-4c81-9752-90dca52306cb",
+      "sha256": "3889cdffc48b52cf4c1de26ebbb5499b667e22fb608a3a02caeee177d634a0fa",
+      "bytes": 173423,
+      "request_ids": "0e8133162b244a0f89bb5d9554fa030f",
+      "gpu_time_ms": 1.0588,
+      "checks": {
+        "status_DONE": true,
+        "userId_correcto": true,
+        "filtro_correcto": true,
+        "dimensiones": true,
+        "metricas_no_nulas": true,
+        "hilos=suma_lanzamientos": true,
+        "determinista_2_ejecuciones": true,
+        "difiere_de_la_entrada": true
+      },
+      "valid": true
+    }
+  }
+}

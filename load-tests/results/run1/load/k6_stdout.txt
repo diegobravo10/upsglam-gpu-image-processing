@@ -1,0 +1,2 @@
+Fase load: ok=273 rechazadas=0 errores=0 mismatches=0
+flow_ms(ok) med=2668 p95=3364.9999999999995  POST med=1609.657431  GET med=1030.768421

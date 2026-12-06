@@ -1,0 +1,80 @@
+[
+  {
+    "filtro": "media",
+    "http": 200,
+    "estado": "DONE",
+    "tamano": [
+      1280,
+      960
+    ],
+    "kernels": 2,
+    "hilos": 2457600,
+    "gpu_ms": 1.1346,
+    "request_id": "bfd397bfa5304b64ab9bce9616c15557"
+  },
+  {
+    "filtro": "nitidez",
+    "http": 200,
+    "estado": "DONE",
+    "tamano": [
+      1280,
+      960
+    ],
+    "kernels": 2,
+    "hilos": 2457600,
+    "gpu_ms": 4.438,
+    "request_id": "4d34fcb1451e4576a8482d0e52b11d45"
+  },
+  {
+    "filtro": "laplaciano",
+    "http": 200,
+    "estado": "DONE",
+    "tamano": [
+      1280,
+      960
+    ],
+    "kernels": 3,
+    "hilos": 3686400,
+    "gpu_ms": 0.7629,
+    "request_id": "97df7670afae4575a8f41c770d71f61c"
+  },
+  {
+    "filtro": "montaje_don_bosco",
+    "http": 200,
+    "estado": "DONE",
+    "tamano": [
+      1280,
+      960
+    ],
+    "kernels": 7,
+    "hilos": 7680000,
+    "gpu_ms": 6.1884,
+    "request_id": "de3404ff51a04f4da83d9eaf8bb970b0"
+  },
+  {
+    "filtro": "firma_don_bosco",
+    "http": 200,
+    "estado": "DONE",
+    "tamano": [
+      1280,
+      960
+    ],
+    "kernels": 6,
+    "hilos": 4055040,
+    "gpu_ms": 1.2644,
+    "request_id": "4f3ee43955ac4dadb4e7c418a7c48b9d"
+  },
+  {
+    "filtro": "comic",
+    "http": 200,
+    "estado": "DONE",
+    "tamano": [
+      1280,
+      960
+    ],
+    "kernels": 3,
+    "hilos": 3686400,
+    "gpu_ms": 1.0233,
+    "request_id": "feecbb021c4e463cbd58c6cbcc3367ec"
+  }
+]

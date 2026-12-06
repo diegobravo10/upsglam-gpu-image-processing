@@ -26,9 +26,9 @@ Copiar `.env.example` (raíz del repo) a `.env` y completar. Variables que consu
 | `SUPABASE_URL` | Base de Auth/Storage (`.../auth/v1`, `.../storage/v1`) |
 | `SUPABASE_ANON_KEY` | (no usada por el backend; la usa la app) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Acceso a Postgres/Storage omitiendo RLS |
-| `SUPABASE_JWT_SECRET` | Validación HS256 del JWT de usuario (si aplica) |
+| `SUPABASE_JWT_SECRET` | Vacío con ES256/JWKS (por defecto). Solo con el secreto heredado HS256 |
 | `SUPABASE_JWKS_URI` | Alternativa asimétrica (si el proyecto usa JWKS) |
-| `SUPABASE_DB_URL` | R2DBC, p. ej. `r2dbc:postgresql://host:6543/postgres?schema=public` |
+| `SUPABASE_DB_URL` | R2DBC, p. ej. `r2dbc:postgresql://aws-…pooler.supabase.com:5432/postgres` (session pooler) |
 | `SUPABASE_DB_USER` / `SUPABASE_DB_PASSWORD` | Credenciales R2DBC |
 | `SUPABASE_ORIGINALS_BUCKET` / `SUPABASE_PROCESSED_BUCKET` | Buckets privados |
 | `SUPABASE_SIGNED_URL_TTL` | Segundos de validez de URLs firmadas (def. 3600) |
@@ -69,6 +69,37 @@ Flujo de `POST /api/process`: sube original a Storage → crea `processing_reque
 métricas (`block`, `grid`, `kernel_launches`, `total_threads`, `gpu_time_ms`,
 `h2d_ms`, `d2h_ms`, `timings`, `extra`) → `DONE`/`FAILED`. Devuelve el
 `ProcessingDto` con `originalUrl`/`resultUrl` firmadas.
+
+### Concurrencia y no bloqueo en WebFlux
+
+- **Modelo de hilos.** El backend corre sobre Reactor Netty con un *event loop* de pocos hilos (≈ núcleos
+  de CPU). Ningún hilo espera a la GPU ni a Supabase: cada solicitud es una cadena `Mono` que se suspende
+  mientras la E/S está pendiente y continúa cuando llega la respuesta. Así, decenas de solicitudes en curso
+  no ocupan decenas de hilos. En el código no hay `.block()`, `Thread.sleep` ni JDBC.
+- **Llamadas al servicio GPU.** Se hacen con `WebClient` reactivo (`GpuClient`) a `http://gpu-service:8000`
+  (nombre del servicio en Docker Compose). Tienen un timeout de conexión de 10 s y de respuesta de
+  `GPU_TIMEOUT_MS` (120 s por defecto). Se llama a `POST /process`, que es síncrono del lado del servicio:
+  el backend espera **sin bloquear** hasta que la tarea termina. Luego pide `GET /tasks/{id}/result` y, al
+  final, `DELETE /tasks/{id}`.
+- **Supabase.** PostgreSQL se usa con **R2DBC** (driver reactivo, pool de 2 a 10 conexiones). Una conexión se
+  ocupa solo durante cada consulta, no mientras se espera a la GPU. Storage se usa por REST con `WebClient`.
+- **Orden y paralelismo.** Dentro de una solicitud los pasos dependen uno del otro, por lo que van en
+  secuencia con `flatMap`/`then`: fila `QUEUED`, subida del original, `PROCESSING`, GPU, resultado, subida,
+  `DONE`. Las dos URLs firmadas de la respuesta se piden **en paralelo** con `Mono.zip`. Las solicitudes de
+  distintos usuarios avanzan de forma concurrente e independiente.
+- **Esperas y capacidad.** El backend no tiene cola propia. La capacidad la define el servicio GPU: cola
+  FIFO de 16 y un solo hilo de kernels. Si la cola está llena, el GPU responde `503 QUEUE_FULL`; el backend
+  lo propaga como 503, marca la fila `REJECTED` y la app muestra el mensaje.
+- **Fallos.** Cualquier error de la cadena (Storage, GPU, timeout) cae en `onErrorResume`. Ahí se marca la
+  fila como `FAILED` o `REJECTED` con el código y el mensaje, sin métricas inventadas, y se responde con
+  `{error, message, requestId}`. Liberar la tarea en el servicio GPU es *best effort*: si falla, el
+  resultado expira a los 300 s.
+- **Operaciones bloqueantes.** Las únicas son la lectura del multipart (`DataBufferUtils.join`, que es
+  asíncrona) y la (de)serialización JSON en memoria (Jackson, en CPU y corta). No hay E/S bloqueante que
+  requiera `boundedElastic`.
+- **Limitación conocida.** El `WebClient` de Supabase no fija un timeout de respuesta propio y usa los
+  valores por defecto de Reactor Netty. Una mejora sería agregar `responseTimeout` y reintentos con
+  *backoff* para errores transitorios de Storage.
 
 ### Perfil
 | Método | Ruta | Descripción |

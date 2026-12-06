@@ -1,0 +1,33 @@
+{
+  "ts": "2026-12-06T19:34:14.176+00:00",
+  "level": "INFO",
+  "event": "gpu_done",
+  "request_id": "f82150c696874647b6e1a115fdc71db0",
+  "user_id": "f321b110-05f8-4918-ac70-146a3bbec69a",
+  "filter": "firma_don_bosco",
+  "device": "NVIDIA GeForce RTX 4070 Laptop GPU",
+  "width": 1280,
+  "height": 960,
+  "block": [
+    16,
+    16,
+    1
+  ],
+  "grid": [
+    80,
+    60,
+    1
+  ],
+  "total_threads": 4055040,
+  "gpu_time_ms": 5.2193,
+  "kernels": [
+    "conv2d_u8_f32",
+    "f32_to_u8",
+    "edge_scrim",
+    "conv2d_u8_f32",
+    "f32_to_u8",
+    "overlay_signature"
+  ],
+  "h2d_ms": 2.257,
+  "d2h_ms": 1.3987
+}

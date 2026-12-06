@@ -1,0 +1,79 @@
+erDiagram
+    AUTH_USERS ||--|| PROFILES : "1:1 (id), trigger on_auth_user_created"
+    PROFILES ||--o{ PROCESSING_REQUESTS : "solicita"
+    FILTERS ||--o{ PROCESSING_REQUESTS : "se aplica en"
+    PROFILES ||--o{ POSTS : "publica"
+    PROCESSING_REQUESTS |o--o{ POSTS : "resultado publicado"
+    POSTS ||--o{ COMMENTS : "tiene"
+    PROFILES ||--o{ COMMENTS : "escribe"
+    POSTS ||--o{ LIKES : "recibe"
+    PROFILES ||--o{ LIKES : "da"
+
+    AUTH_USERS {
+        uuid id PK "Supabase Auth (email, contraseña)"
+    }
+    PROFILES {
+        uuid id PK,FK "= auth.users.id, ON DELETE CASCADE"
+        citext username UK "único"
+        text display_name
+        text avatar_url
+        text bio "CHECK <= 500"
+        timestamptz created_at
+        timestamptz updated_at
+    }
+    FILTERS {
+        text code PK "media, nitidez, laplaciano, ..."
+        text name
+        text category "convolución / transformación / composición"
+        text description
+        boolean official "cuenta entre los 6 evaluados"
+        jsonb params_schema "tipo, rango, valor por defecto"
+        integer sort_order
+    }
+    PROCESSING_REQUESTS {
+        uuid id PK
+        uuid user_id FK "profiles.id, ON DELETE CASCADE"
+        text request_id UK "CHECK ^[A-Za-z0-9_-]{1,64}$, = id en el servicio GPU y en sus logs"
+        text filter_code FK "filters.code"
+        jsonb params
+        text status "CHECK QUEUED|PROCESSING|DONE|FAILED|REJECTED"
+        text original_path "Storage originals/{user}/{request}"
+        text result_path "Storage processed/{user}/{request}"
+        integer width "CHECK > 0"
+        integer height "CHECK > 0"
+        jsonb block "CHECK longitud 3"
+        jsonb grid "CHECK longitud 3"
+        integer kernel_launches "CHECK >= 0"
+        bigint total_threads "CHECK >= 0"
+        numeric gpu_time_ms "eventos CUDA, CHECK >= 0"
+        numeric h2d_ms
+        numeric d2h_ms
+        jsonb launch_details "kernel, bloque, grid, hilos, ms por lanzamiento"
+        jsonb timings_ms "decode, cola, gpu, encode, total"
+        jsonb error "código y mensaje si falló"
+        timestamptz created_at
+        timestamptz finished_at
+    }
+    POSTS {
+        uuid id PK
+        uuid user_id FK "profiles.id, ON DELETE CASCADE"
+        uuid processing_id FK "processing_requests.id, ON DELETE SET NULL"
+        text caption "CHECK <= 2000"
+        text image_path "Storage processed/..."
+        text visibility "CHECK public|private"
+        integer like_count "CHECK >= 0, mantenido por trigger"
+        integer comment_count "CHECK >= 0, mantenido por trigger"
+        timestamptz created_at
+    }
+    COMMENTS {
+        uuid id PK
+        uuid post_id FK "posts.id, ON DELETE CASCADE"
+        uuid user_id FK "profiles.id, ON DELETE CASCADE"
+        text body "CHECK 1..2000"
+        timestamptz created_at
+    }
+    LIKES {
+        uuid post_id PK,FK "posts.id, ON DELETE CASCADE"
+        uuid user_id PK,FK "profiles.id, ON DELETE CASCADE"
+        timestamptz created_at
+    }

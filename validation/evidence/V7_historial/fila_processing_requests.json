@@ -1,0 +1,142 @@
+{
+  "id": "5da11f55-5431-44b8-ad48-0128578735d7",
+  "user_id": "f321b110-05f8-4918-ac70-146a3bbec69a",
+  "request_id": "f82150c696874647b6e1a115fdc71db0",
+  "filter_code": "firma_don_bosco",
+  "params": {},
+  "status": "DONE",
+  "original_path": "f321b110-05f8-4918-ac70-146a3bbec69a/f82150c696874647b6e1a115fdc71db0.jpg",
+  "result_path": "f321b110-05f8-4918-ac70-146a3bbec69a/f82150c696874647b6e1a115fdc71db0.jpg",
+  "result_content_type": "image/jpeg",
+  "input_format": "JPEG",
+  "width": 1280,
+  "height": 960,
+  "block": [
+    16,
+    16,
+    1
+  ],
+  "grid": [
+    80,
+    60,
+    1
+  ],
+  "kernel_launches": 6,
+  "total_threads": 4055040,
+  "gpu_time_ms": 5.2193,
+  "h2d_ms": 2.257,
+  "d2h_ms": 1.3987,
+  "launch_details": [
+    {
+      "grid": [
+        80,
+        60,
+        1
+      ],
+      "block": [
+        16,
+        16,
+        1
+      ],
+      "kernel": "conv2d_u8_f32",
+      "threads": 1228800,
+      "time_ms": 3.1642
+    },
+    {
+      "grid": [
+        80,
+        60,
+        1
+      ],
+      "block": [
+        16,
+        16,
+        1
+      ],
+      "kernel": "f32_to_u8",
+      "threads": 1228800,
+      "time_ms": 1.5319
+    },
+    {
+      "grid": [
+        80,
+        60,
+        1
+      ],
+      "block": [
+        16,
+        16,
+        1
+      ],
+      "kernel": "edge_scrim",
+      "threads": 1228800,
+      "time_ms": 0.0901
+    },
+    {
+      "grid": [
+        54,
+        10,
+        1
+      ],
+      "block": [
+        16,
+        16,
+        1
+      ],
+      "kernel": "conv2d_u8_f32",
+      "threads": 138240,
+      "time_ms": 0.3942
+    },
+    {
+      "grid": [
+        54,
+        10,
+        1
+      ],
+      "block": [
+        16,
+        16,
+        1
+      ],
+      "kernel": "f32_to_u8",
+      "threads": 138240,
+      "time_ms": 0.0143
+    },
+    {
+      "grid": [
+        40,
+        9,
+        1
+      ],
+      "block": [
+        16,
+        16,
+        1
+      ],
+      "kernel": "overlay_signature",
+      "threads": 92160,
+      "time_ms": 0.0246
+    }
+  ],
+  "timings_ms": {
+    "decode": 12.335,
+    "encode": 6.822,
+    "gpu_total": 13.924,
+    "queue_wait": 0.578,
+    "service_total": 44.447
+  },
+  "extra": {
+    "firma": {
+      "h": 113.9,
+      "w": 614.4,
+      "x": 622.4,
+      "y": 802.9
+    },
+    "sombra_k": 9
+  },
+  "error": null,
+  "created_at": "2026-12-06T19:34:16.598525+00:00",
+  "started_at": "2026-12-06T19:34:17.358425+00:00",
+  "finished_at": "2026-12-06T19:34:17.91242+00:00",
+  "updated_at": "2026-12-06T19:34:17.91242+00:00"
+}

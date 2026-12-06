@@ -1,0 +1,71 @@
+erDiagram
+    PROFILES ||--o{ FOLLOWS : "sigue (follower_id)"
+    PROFILES ||--o{ FOLLOWS : "es seguido (following_id)"
+    PROFILES ||--o{ SAVES : "guarda"
+    POSTS ||--o{ SAVES : "guardada"
+    PROFILES ||--o{ STORIES : "publica"
+    PROCESSING_REQUESTS |o--o{ STORIES : "imagen"
+    STORIES ||--o{ STORY_VIEWS : "vista"
+    PROFILES ||--o{ STORY_VIEWS : "ve"
+    CONVERSATIONS ||--o{ CONVERSATION_MEMBERS : "miembros"
+    PROFILES ||--o{ CONVERSATION_MEMBERS : "participa"
+    CONVERSATIONS ||--o{ MESSAGES : "contiene"
+    PROFILES ||--o{ MESSAGES : "envía"
+    POSTS |o--o{ MESSAGES : "compartida"
+    FILTERS |o--o{ MISSIONS : "filtro requerido"
+    MISSIONS ||--o{ USER_MISSIONS : "asignada"
+    PROFILES ||--o{ USER_MISSIONS : "avanza"
+    POSTS |o--o{ USER_MISSIONS : "evidencia"
+
+    FOLLOWS {
+        uuid follower_id PK,FK
+        uuid following_id PK,FK "CHECK follower <> following"
+    }
+    SAVES {
+        uuid user_id PK,FK
+        uuid post_id PK,FK
+    }
+    STORIES {
+        uuid id PK
+        uuid user_id FK
+        uuid processing_id FK "ON DELETE SET NULL"
+        text image_path
+        timestamptz expires_at "now() + 24 h"
+    }
+    STORY_VIEWS {
+        uuid story_id PK,FK
+        uuid viewer_id PK,FK
+    }
+    CONVERSATIONS {
+        uuid id PK
+        timestamptz last_message_at
+    }
+    CONVERSATION_MEMBERS {
+        uuid conversation_id PK,FK
+        uuid user_id PK,FK
+        timestamptz last_read_at
+    }
+    MESSAGES {
+        uuid id PK
+        uuid conversation_id FK
+        uuid sender_id FK
+        text body "CHECK <= 2000; body o post_id"
+        uuid post_id FK "ON DELETE SET NULL"
+    }
+    MISSIONS {
+        uuid id PK
+        text code UK
+        integer xp "CHECK > 0"
+        text kind "CHECK daily|weekly|special"
+        text required_filter FK "filters.code"
+        text place
+    }
+    USER_MISSIONS {
+        uuid id PK
+        uuid user_id FK
+        uuid mission_id FK
+        text period_key "UNIQUE (user_id, mission_id, period_key)"
+        text status "CHECK IN_PROGRESS|COMPLETED"
+        uuid post_id FK
+        integer xp_awarded "CHECK >= 0"
+    }

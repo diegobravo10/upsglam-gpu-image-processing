@@ -1,0 +1,70 @@
+[
+  {
+    "caso": "a_txt_renombrado",
+    "bytes": 860,
+    "http": 415,
+    "error": "UNSUPPORTED_FORMAT",
+    "mensaje": "El contenido no es una imagen JPEG, PNG o WEBP (se verifica la firma real del archivo, no la extensión)",
+    "esperado": "415 UNSUPPORTED_FORMAT"
+  },
+  {
+    "caso": "b_dimensiones",
+    "bytes": 673153,
+    "http": 413,
+    "error": "IMAGE_DIMENSIONS",
+    "mensaje": "Dimensiones 5000x200 fuera de límites: lado entre 8 y 4096 px, máximo 16777216 píxeles",
+    "esperado": "413 IMAGE_DIMENSIONS"
+  },
+  {
+    "caso": "c_archivo_grande",
+    "bytes": 13250853,
+    "http": 413,
+    "error": "FILE_TOO_LARGE",
+    "mensaje": "El archivo supera el máximo de 10 MB",
+    "esperado": "413 FILE_TOO_LARGE"
+  },
+  {
+    "caso": "d_filtro_desconocido",
+    "bytes": 198368,
+    "http": 400,
+    "error": "UNKNOWN_FILTER",
+    "mensaje": "Filtro desconocido 'no_existe'",
+    "esperado": "400 UNKNOWN_FILTER"
+  },
+  {
+    "caso": "e_k_par",
+    "bytes": 198368,
+    "http": 422,
+    "error": "INVALID_PARAMS",
+    "mensaje": "'k' debe ser impar (recibido 4)",
+    "esperado": "422 INVALID_PARAMS"
+  },
+  {
+    "caso": "f_k_fuera_de_rango",
+    "bytes": 198368,
+    "http": 422,
+    "error": "INVALID_PARAMS",
+    "mensaje": "'k'=99 fuera de rango [3, 15]",
+    "esperado": "422 INVALID_PARAMS"
+  },
+  {
+    "caso": "g_parametro_desconocido",
+    "bytes": 198368,
+    "http": 422,
+    "error": "INVALID_PARAMS",
+    "mensaje": "parámetros no permitidos: ['radio']; permitidos: ['borde', 'k']",
+    "esperado": "422 INVALID_PARAMS"
+  },
+  {
+    "caso": "h_params_no_json",
+    "http": 422,
+    "error": "INVALID_PARAMS",
+    "mensaje": "params no es JSON válido: Unexpected character ('k' (code 107)): was expecting double-quote to start field name\n at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 1, column: 2]",
+    "esperado": "422 INVALID_PARAMS"
+  },
+  {
+    "caso": "valida_despues",
+    "http": 200,
+    "estado": "DONE"
+  }
+]

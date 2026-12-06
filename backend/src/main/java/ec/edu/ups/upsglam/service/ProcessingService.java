@@ -175,9 +175,13 @@ public class ProcessingService {
 
     private Mono<Dtos.ProcessingDto> toDto(Rows.ProcessingRow r) {
         long ttl = props.supabase().signedUrlTtl();
+        // Un archivo ausente en Storage (p. ej. una subida fallida) no debe romper el historial
+        // completo: ese elemento se devuelve sin URL y el resto se sirve normalmente.
         Mono<String> original = storage.signedUrl(props.supabase().originalsBucket(), r.originalPath(), ttl)
+                .onErrorResume(e -> missingFile(r.originalPath(), e))
                 .defaultIfEmpty("");
         Mono<String> result = storage.signedUrl(props.supabase().processedBucket(), r.resultPath(), ttl)
+                .onErrorResume(e -> missingFile(r.resultPath(), e))
                 .defaultIfEmpty("");
         return Mono.zip(original, result).map(t -> new Dtos.ProcessingDto(
                 r.id(), r.requestId(), r.userId(), r.filterCode(), r.filterName(),
@@ -192,6 +196,11 @@ public class ProcessingService {
     }
 
     // ------------------------------------------------------------------ helpers
+    private static Mono<String> missingFile(String path, Throwable e) {
+        log.warn("No se pudo firmar '{}': {}", path, e.getMessage());
+        return Mono.just("");
+    }
+
     private JsonNode parseParams(String raw) {
         try {
             JsonNode node = mapper.readTree(raw == null || raw.isBlank() ? "{}" : raw);

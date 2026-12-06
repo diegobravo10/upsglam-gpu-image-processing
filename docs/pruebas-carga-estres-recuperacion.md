@@ -1,4 +1,9 @@
-﻿# Pruebas de carga, estrés y recuperación (GPU service)
+﻿# Diagnóstico de concurrencia del servicio GPU aislado
+
+> **Alcance:** estas ráfagas se envían **directamente** al servicio PyCUDA (`:8000`), sin WebFlux, sin
+> autenticación y sin Supabase. Sirven para diagnosticar la cola y el aislamiento del servicio GPU, pero
+> **no** son el plan de carga de la rúbrica. Ese plan (k6, usuarios autenticados, API de la app, tres
+> niveles, estrés, recuperación, repetición y exportes) está en [`load-tests/`](../load-tests/README.md).
 
 Fecha: 2026-12-05  
 Servicio: `upsglam-gpu` (Docker, GPU RTX 4070 Laptop GPU).  

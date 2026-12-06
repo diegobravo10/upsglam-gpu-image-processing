@@ -116,7 +116,7 @@ UPSGlam es una red social de fotos para la comunidad UPS. Los usuarios toman o c
 5. **Connect → Session pooler:** copiar el host y el usuario de la base de datos (puerto 5432).
 6. Los tokens se firman con **ES256 (JWKS)**: dejar `SUPABASE_JWT_SECRET` vacío; el backend obtiene las claves públicas de `SUPABASE_URL`.
 
-Modelo relacional (resumen): `profiles` (1:1 con `auth.users`), `filters`, `processing_requests` (historial + métricas GPU), `posts`, `comments`, `likes` (PK compuesta), `follows`, `saves`, `stories`, `story_views`, `conversations`, `conversation_members`, `messages`, `missions` y `user_missions`. Todas con **RLS**. Detalle en [supabase/README.md](supabase/README.md).
+Modelo relacional ([diagrama](docs/modelo-relacional.md)): `profiles` (1:1 con `auth.users`), `filters`, `processing_requests` (historial + métricas GPU), `posts`, `comments`, `likes` (PK compuesta), `follows`, `saves`, `stories`, `story_views`, `conversations`, `conversation_members`, `messages`, `missions` y `user_missions`. Todas con **RLS**. Detalle en [supabase/README.md](supabase/README.md).
 
 ---
 
@@ -132,7 +132,9 @@ Copiar `.env.example` a `.env` y completar. **El `.env` nunca se sube al reposit
 | `SUPABASE_DB_URL`, `SUPABASE_DB_USER`, `SUPABASE_DB_PASSWORD` | `r2dbc:postgresql://aws-…pooler.supabase.com:5432/postgres` |
 | `SUPABASE_ORIGINALS_BUCKET`, `SUPABASE_PROCESSED_BUCKET` | `originals`, `processed` |
 | `GPU_QUEUE_CAPACITY`, `GPU_MAX_IMAGE_MB`, `GPU_MAX_SIDE_PX` | Límites del servicio GPU (16 en cola, 10 MB, 4096 px) |
-| `COMPOSE_PROFILES=public`, `CLOUDFLARE_TUNNEL_TOKEN` | Opcional: publica el backend en el dominio |
+| `R2DBC_POOL_MAX_SIZE` | Conexiones del backend a PostgreSQL (10). Es el cuello de botella medido en las pruebas de carga |
+| `LOADTEST_PASSWORD` | Contraseña de las cuentas de prueba `loadtestNN@upsglam.test` (validación y carga) |
+| `COMPOSE_PROFILES=public`, `CLOUDFLARE_TUNNEL_TOKEN` | Opcional: publica el backend en el dominio (sin token, `docker compose up` funciona igual) |
 
 ---
 
@@ -166,15 +168,20 @@ La URL de la API también se cambia dentro de la app: **Perfil → ☰ → Ajust
 
 ## 9. Pruebas
 
-```bash
-# Filtros y servicio GPU (en el contenedor)
-docker exec upsglam-gpu python -m pytest -q -p no:cacheprovider
+| Qué | Cómo | Resultado / evidencia |
+|---|---|---|
+| Pruebas unitarias de filtros y servicio GPU (entradas de resultado conocido, límites, cola, aislamiento, sin GPU) | `docker exec upsglam-gpu python -m pytest -v -p no:cacheprovider` | `validation/evidence/V1_filtros/pytest_gpu.txt` |
+| **Validación funcional** (8 pruebas de la rúbrica contra el sistema desplegado: filtros, uso real de GPU, flujo completo, aislamiento, entradas inválidas, permisos y social con Realtime, historial y métricas, recuperación) | `py validation/run_functional.py` | [validation/VALIDACION_FUNCIONAL.md](validation/VALIDACION_FUNCIONAL.md) |
+| Flujo completo desde la **APK** (demostración) | Lista de pasos y capturas | [validation/apk/README.md](validation/apk/README.md) |
+| **Carga, estrés y recuperación** (k6, usuarios autenticados, API de la app) | ver [load-tests/README.md](load-tests/README.md) | [load-tests/results/RESULTADOS.md](load-tests/results/RESULTADOS.md) · [ANALISIS.md](load-tests/results/ANALISIS.md) |
+| Concurrencia directa contra el servicio GPU (diagnóstico) | `docker exec upsglam-gpu python scripts/smoke_concurrency.py --users 4 --requests 40` | [docs/pruebas-carga-estres-recuperacion.md](docs/pruebas-carga-estres-recuperacion.md) |
 
-# Concurrencia y aislamiento contra el servicio GPU
-docker exec upsglam-gpu python scripts/smoke_concurrency.py --users 4 --requests 40
-```
-- Pruebas de carga, estrés y recuperación, y evidencias: ver `load-tests/` y `docs/`.
-- Evidencia de uso real de la GPU: `docker logs upsglam-gpu`. Cada solicitud registra `gpu_start` → `gpu_done`, con `request_id`, grid, bloque, hilos, tiempo y kernels.
+Las pruebas de validación y de carga usan cuentas de prueba `loadtestNN@upsglam.test`, que se crean con
+`py load-tests/scripts/provision_users.py` (requiere `SUPABASE_SERVICE_ROLE_KEY` y `LOADTEST_PASSWORD` en `.env`).
+
+Evidencia de uso real de la GPU: `docker logs upsglam-gpu` o `gpu-service/logs/gpu-service.log`. Cada
+solicitud registra `request_received → request_queued → gpu_start → gpu_done → request_finished` con el
+mismo `request_id`, junto con el dispositivo, los kernels, el grid, el bloque, los hilos y el tiempo.
 
 ---
 
@@ -192,9 +199,10 @@ docker exec upsglam-gpu python scripts/smoke_concurrency.py --users 4 --requests
 
 | Documento | Contenido |
 |---|---|
-| [gpu-service/README.md](gpu-service/README.md) | API del servicio GPU, estados, errores, concurrencia y evidencia de GPU |
-| [backend/README.md](backend/README.md) | Endpoints REST de la app, Storage y errores |
+| [gpu-service/README.md](gpu-service/README.md) | API del servicio GPU, **cada filtro (operación, coeficientes, bordes)**, paralelización, memoria, concurrencia y evidencia de GPU |
+| [backend/README.md](backend/README.md) | Endpoints REST, **concurrencia y no bloqueo en WebFlux**, Storage y errores |
 | [supabase/README.md](supabase/README.md) | Modelo de datos, RLS y Storage |
+| [docs/modelo-relacional.md](docs/modelo-relacional.md) | **Diagrama entidad-relación**, claves, restricciones y permisos |
 | [mobile/README.md](mobile/README.md) | Compilación y configuración de la app |
 
 

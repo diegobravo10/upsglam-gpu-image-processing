@@ -77,3 +77,46 @@ __global__ void skin_grid(const unsigned char* __restrict__ rgb, int W, int H, f
     }
     if (tid == 0) grid[blockIdx.y * gridDim.x + blockIdx.x] = cnt[0] > 0.0f ? sh[0] / cnt[0] : 0.0f;
 }
+
+// Restitución del rostro nítido sobre el fondo desenfocado: un hilo por píxel.
+// Si (x, y) cae dentro de la elipse de centro (cx, cy) y semiejes (rx, ry),
+// copia los 3 canales de la imagen original (src) al resultado (dst), ambos
+// en memoria global de la GPU (sin ida y vuelta al host).
+__global__ void face_restore(unsigned char* dst, const unsigned char* __restrict__ src,
+                             int W, int H, float cx, float cy, float rx, float ry)
+{
+    int x = blockIdx.x * blockDim.x + threadIdx.x;
+    int y = blockIdx.y * blockDim.y + threadIdx.y;
+    if (x >= W || y >= H) return;
+    float dx = ((float)x - cx) / rx, dy = ((float)y - cy) / ry;
+    if (dx * dx + dy * dy > 1.0f) return;
+    size_t i = ((size_t)y * W + x) * 3;
+    dst[i] = src[i];
+    dst[i + 1] = src[i + 1];
+    dst[i + 2] = src[i + 2];
+}
+
+// Luminancia de la escena (BT.601: 0.299R + 0.587G + 0.114B), reducción paralela.
+// Cada hilo calcula la luma de su píxel; cada bloque la suma en memoria
+// __shared__ (árbol de log2(n) pasos) y escribe UN parcial por bloque.
+// El host suma los ⌈W/16⌉·⌈H/16⌉ parciales y divide entre W·H.
+__global__ void luma_partial(const unsigned char* __restrict__ rgb, int W, int H, float* partial)
+{
+    __shared__ float sh[MAX_THREADS];
+    int x = blockIdx.x * blockDim.x + threadIdx.x;
+    int y = blockIdx.y * blockDim.y + threadIdx.y;
+    int tid = threadIdx.y * blockDim.x + threadIdx.x;
+    int nt = blockDim.x * blockDim.y;
+    float v = 0.0f;
+    if (x < W && y < H) {
+        size_t i = ((size_t)y * W + x) * 3;
+        v = 0.299f * rgb[i] + 0.587f * rgb[i + 1] + 0.114f * rgb[i + 2];
+    }
+    sh[tid] = v;
+    __syncthreads();
+    for (int s = nt / 2; s > 0; s >>= 1) {
+        if (tid < s) sh[tid] += sh[tid + s];
+        __syncthreads();
+    }
+    if (tid == 0) partial[blockIdx.y * gridDim.x + blockIdx.x] = sh[0];
+}
