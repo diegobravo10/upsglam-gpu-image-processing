@@ -66,6 +66,22 @@ services:
         condition: service_healthy
     networks: [upsglam-net]
 
+  # Publica SOLO el backend en https://upsglam.bravoserver.fun (Cloudflare Tunnel).
+  # Cualquier integrante con CLOUDFLARE_TUNNEL_TOKEN y COMPOSE_PROFILES=public en su .env
+  # se conecta al MISMO túnel: si hay varias computadoras encendidas, Cloudflare reparte
+  # las solicitudes entre ellas; si solo hay una, responde esa. El servicio GPU no se expone.
+  tunnel:
+    image: cloudflare/cloudflared:2026.12.0
+    container_name: upsglam-tunnel
+    restart: unless-stopped
+    profiles: ["public"]
+    command: tunnel --no-autoupdate run --url http://backend:8080
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?Falta CLOUDFLARE_TUNNEL_TOKEN en .env}
+    depends_on:
+      - backend
+    networks: [upsglam-net]
+
 networks:
   upsglam-net:
     driver: bridge

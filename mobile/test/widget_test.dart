@@ -4,7 +4,7 @@ import 'package:upsglam/core/models.dart';
 
 void main() {
   test('configuración por defecto', () {
-    expect(AppConfig.defaultApiUrl, 'http://10.0.2.2:8080');
+    expect(AppConfig.defaultApiUrl, 'https://upsglam.bravoserver.fun');
   });
 
   test('parseo de DTO de procesamiento', () {

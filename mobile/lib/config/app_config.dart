@@ -17,7 +17,8 @@ class AppConfig {
         supabaseAnonKey: supabaseAnonKey,
       );
 
-  static const String defaultApiUrl = 'http://10.0.2.2:8080';
+  /// Backend público (Cloudflare Tunnel). Para pruebas locales: --dart-define=API_URL=http://10.0.2.2:8080
+  static const String defaultApiUrl = 'https://upsglam.bravoserver.fun';
 
   static Future<AppConfig> load() async {
     final prefs = await SharedPreferences.getInstance();

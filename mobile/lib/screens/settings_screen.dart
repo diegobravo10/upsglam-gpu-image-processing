@@ -64,8 +64,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'En emulador Android usa http://10.0.2.2:8080; en un dispositivo '
-                  'físico usa la IP en LAN del servidor.',
+                  'Por defecto: https://upsglam.bravoserver.fun (funciona desde cualquier red). '
+                  'Para pruebas locales: http://10.0.2.2:8080 en el emulador.',
                   style: TextStyle(fontSize: 12, color: Colors.grey[600]),
                 ),
                 const SizedBox(height: 12),

@@ -129,8 +129,8 @@ create policy "user_missions_own" on public.user_missions for select to authenti
 insert into public.missions (code, title, description, xp, kind, icon, required_filter, place, ends_at, sort_order)
 values
     ('explorador_ups', 'Explorador UPS',
-     'Toma una fotografía en tu lugar favorito del campus con el filtro UPS Salesiano.',
-     50, 'weekly', 'explore', 'salesiano', 'Tu lugar favorito del campus', null, 1),
+     'Toma una fotografía en tu lugar favorito del campus con el filtro Firma Don Bosco.',
+     50, 'weekly', 'explore', 'firma_don_bosco', 'Tu lugar favorito del campus', null, 1),
     ('modo_estudiante', 'Modo estudiante',
      'Comparte una fotografía estudiando en la biblioteca con el filtro Cómic.',
      25, 'daily', 'menu_book', 'comic', 'Biblioteca', null, 2),
@@ -147,8 +147,8 @@ values
      'Demuestra una habilidad o talento en el coliseo o auditorio con el filtro Nitidez.',
      75, 'special', 'star', 'nitidez', 'Coliseo o auditorio', '2027-03-31 23:59:59-05', 6),
     ('vida_universitaria', 'Vida universitaria',
-     'Comparte una fotografía de una actividad o evento universitario con el filtro UPS Salesiano.',
-     75, 'weekly', 'celebration', 'salesiano', 'Evento universitario', null, 7)
+     'Comparte una fotografía de una actividad o evento universitario con el filtro Firma Don Bosco.',
+     75, 'weekly', 'celebration', 'firma_don_bosco', 'Evento universitario', null, 7)
 on conflict (code) do update set
     title = excluded.title, description = excluded.description, xp = excluded.xp, kind = excluded.kind,
     icon = excluded.icon, required_filter = excluded.required_filter, place = excluded.place,

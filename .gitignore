@@ -29,3 +29,12 @@ PLAN_DESARROLLO.md
 PENDIENTES.md
 # Logs de ejecución
 gpu-service/logs/*.log
+
+# APK generadas para instalar (no se versionan)
+dist/
+
+# Documentos de estudio personales (no se entregan)
+docs/COMO_FUNCIONA.md
+docs/plan-proyecto.md
+docs/*Proyecto de interciclo*.pdf
+mision.txt
