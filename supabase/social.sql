@@ -76,6 +76,23 @@ create table if not exists public.messages (
 );
 create index if not exists idx_messages_conversation on public.messages (conversation_id, created_at desc);
 
+-- Si se elimina una publicación compartida por chat, post_id pasa a NULL (ON DELETE SET NULL).
+-- Un mensaje que solo compartía esa publicación quedaría vacío y violaría message_not_empty,
+-- y el DELETE de la publicación fallaría. Se conserva el mensaje con un texto en su lugar.
+create or replace function public.on_message_post_removed()
+returns trigger language plpgsql as $$
+begin
+    if new.post_id is null and old.post_id is not null
+       and (new.body is null or char_length(btrim(new.body)) = 0) then
+        new.body := 'Publicación no disponible';
+    end if;
+    return new;
+end;
+$$;
+drop trigger if exists trg_message_post_removed on public.messages;
+create trigger trg_message_post_removed before update of post_id on public.messages
+    for each row execute function public.on_message_post_removed();
+
 -- Mantiene la conversación ordenada por el último mensaje.
 create or replace function public.on_message_insert()
 returns trigger language plpgsql as $$
