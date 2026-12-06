@@ -197,11 +197,4 @@ docker exec upsglam-gpu python scripts/smoke_concurrency.py --users 4 --requests
 | [supabase/README.md](supabase/README.md) | Modelo de datos, RLS y Storage |
 | [mobile/README.md](mobile/README.md) | Compilación y configuración de la app |
 
----
 
-## 12. Integrantes
-
-| Integrante | Contribución principal |
-|---|---|
-| Diego Bravo | *(completar)* |
-| Ariel Paltán | *(completar)* |
