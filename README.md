@@ -1,4 +1,4 @@
-# UPSGlam · Plataforma móvil de imágenes con Procesamiento Palelo en GPU
+# UPSGlam · Plataforma móvil de imágenes con Procesamiento Paralelo en GPU
 
 Proyecto de interciclo · Computación Paralela · Universidad Politécnica Salesiana · Período 69
 
