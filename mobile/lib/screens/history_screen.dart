@@ -162,7 +162,11 @@ class HistoryScreen extends ConsumerWidget {
                       width: 56,
                       height: 56,
                       child: item.resultUrl != null
-                          ? CachedNetworkImage(imageUrl: item.resultUrl!, fit: BoxFit.cover)
+                          ? CachedNetworkImage(
+                  imageUrl: item.resultUrl!,
+                  cacheKey: stableImageKey(item.resultUrl!),
+                  useOldImageOnUrlChange: true,
+                  fadeInDuration: const Duration(milliseconds: 120), fit: BoxFit.cover)
                           : ColoredBox(
                               color: Ups.surface,
                               child: Icon(filterIcon(item.filter), color: Ups.navy),

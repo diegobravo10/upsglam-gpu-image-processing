@@ -105,7 +105,11 @@ class _ActivityTile extends StatelessWidget {
             else if (a.postImageUrl != null)
               ClipRRect(
                 borderRadius: BorderRadius.circular(6),
-                child: CachedNetworkImage(imageUrl: a.postImageUrl!, width: 46, height: 46, fit: BoxFit.cover),
+                child: CachedNetworkImage(
+                  imageUrl: a.postImageUrl!,
+                  cacheKey: stableImageKey(a.postImageUrl!),
+                  useOldImageOnUrlChange: true,
+                  fadeInDuration: const Duration(milliseconds: 120), width: 46, height: 46, fit: BoxFit.cover),
               ),
           ],
         ),

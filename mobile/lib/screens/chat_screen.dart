@@ -247,7 +247,11 @@ class _Bubble extends StatelessWidget {
                       if (post.imageUrl != null)
                         AspectRatio(
                           aspectRatio: 1,
-                          child: CachedNetworkImage(imageUrl: post.imageUrl!, fit: BoxFit.cover),
+                          child: CachedNetworkImage(
+                  imageUrl: post.imageUrl!,
+                  cacheKey: stableImageKey(post.imageUrl!),
+                  useOldImageOnUrlChange: true,
+                  fadeInDuration: const Duration(milliseconds: 120), fit: BoxFit.cover),
                         ),
                       if (post.caption != null && post.caption!.isNotEmpty)
                         Padding(

@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -292,7 +293,10 @@ class _ProcessScreenState extends ConsumerState<ProcessScreen> {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8),
-                  child: Image.network(processing.resultUrl!, width: 72, height: 72, fit: BoxFit.cover),
+                  child: CachedNetworkImage(
+                      imageUrl: processing.resultUrl!,
+                      cacheKey: stableImageKey(processing.resultUrl!),
+                      width: 72, height: 72, fit: BoxFit.cover),
                 ),
                 const SizedBox(width: 12),
                 Expanded(

@@ -204,6 +204,9 @@ class _PostCardState extends ConsumerState<PostCard> with SingleTickerProviderSt
               children: [
                 CachedNetworkImage(
                   imageUrl: post.imageUrl,
+                  cacheKey: stableImageKey(post.imageUrl),
+                  useOldImageOnUrlChange: true,
+                  fadeInDuration: const Duration(milliseconds: 120),
                   fit: BoxFit.cover,
                   placeholder: (_, __) => const ColoredBox(color: Ups.surface),
                   errorWidget: (_, __, ___) => const ColoredBox(

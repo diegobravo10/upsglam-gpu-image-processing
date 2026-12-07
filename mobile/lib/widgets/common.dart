@@ -5,6 +5,11 @@ import 'package:flutter/material.dart';
 
 import '../theme/ups_theme.dart';
 
+/// Clave de caché estable para imágenes de Supabase Storage.
+/// Las URLs firmadas cambian su `?token=` en cada consulta al backend; sin esto la app
+/// creía que era otra imagen y la volvía a descargar (parpadeo en blanco tras un like).
+String stableImageKey(String url) => url.split('?').first;
+
 /// Avatar con anillo dorado/azul tipo "historia". Sin foto muestra la inicial.
 class UpsAvatar extends StatelessWidget {
   const UpsAvatar({this.url, this.name, this.radius = 18, this.ring = true, super.key});
@@ -20,7 +25,7 @@ class UpsAvatar extends StatelessWidget {
     final avatar = CircleAvatar(
       radius: radius,
       backgroundColor: Ups.navy,
-      backgroundImage: (url != null && url!.isNotEmpty) ? CachedNetworkImageProvider(url!) : null,
+      backgroundImage: (url != null && url!.isNotEmpty) ? CachedNetworkImageProvider(url!, cacheKey: stableImageKey(url!)) : null,
       child: (url == null || url!.isEmpty)
           ? Text(initial,
               style: TextStyle(
@@ -64,7 +69,11 @@ class _BeforeAfterState extends State<BeforeAfter> {
     if (widget.beforeFile != null) {
       return Image.file(widget.beforeFile!, fit: BoxFit.cover);
     }
-    return CachedNetworkImage(imageUrl: widget.beforeUrl!, fit: BoxFit.cover);
+    return CachedNetworkImage(
+                  imageUrl: widget.beforeUrl!,
+                  cacheKey: stableImageKey(widget.beforeUrl!),
+                  useOldImageOnUrlChange: true,
+                  fadeInDuration: const Duration(milliseconds: 120), fit: BoxFit.cover);
   }
 
   @override
@@ -83,7 +92,10 @@ class _BeforeAfterState extends State<BeforeAfter> {
             fit: StackFit.expand,
             children: [
               CachedNetworkImage(
-                imageUrl: widget.after,
+                  imageUrl: widget.after,
+                  cacheKey: stableImageKey(widget.after),
+                  useOldImageOnUrlChange: true,
+                  fadeInDuration: const Duration(milliseconds: 120),
                 fit: BoxFit.cover,
                 placeholder: (_, __) => const ColoredBox(
                     color: Ups.surface, child: Center(child: CircularProgressIndicator())),

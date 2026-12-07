@@ -65,7 +65,7 @@ class _StoryViewerState extends ConsumerState<StoryViewer> with SingleTickerProv
     }
     // precarga la siguiente imagen
     if (_story + 1 < _g.stories.length) {
-      precacheImage(CachedNetworkImageProvider(_g.stories[_story + 1].imageUrl), context);
+      precacheImage(CachedNetworkImageProvider(_g.stories[_story + 1].imageUrl, cacheKey: stableImageKey(_g.stories[_story + 1].imageUrl)), context);
     }
   }
 
@@ -187,7 +187,10 @@ class _StoryViewerState extends ConsumerState<StoryViewer> with SingleTickerProv
             child: ClipRRect(
               borderRadius: BorderRadius.circular(10),
               child: CachedNetworkImage(
-                imageUrl: s.imageUrl,
+                  imageUrl: s.imageUrl,
+                  cacheKey: stableImageKey(s.imageUrl),
+                  useOldImageOnUrlChange: true,
+                  fadeInDuration: const Duration(milliseconds: 120),
                 fit: BoxFit.contain,
                 placeholder: (_, __) => const Center(child: CircularProgressIndicator(color: Ups.gold)),
                 errorWidget: (_, __, ___) =>
