@@ -59,7 +59,8 @@ class _FollowButtonState extends ConsumerState<FollowButton> {
   @override
   void didUpdateWidget(covariant FollowButton old) {
     super.didUpdateWidget(old);
-    if (!_busy) _following = widget.following;
+    // Solo cuando el servidor cambia el valor; un redibujado con datos viejos no lo revierte.
+    if (!_busy && old.following != widget.following) _following = widget.following;
   }
 
   Future<void> _toggle() async {

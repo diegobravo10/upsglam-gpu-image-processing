@@ -34,7 +34,10 @@ class _PostCardState extends ConsumerState<PostCard> with SingleTickerProviderSt
   @override
   void didUpdateWidget(covariant PostCard old) {
     super.didUpdateWidget(old);
-    if (!_busy) _post = widget.post;
+    // Solo se adopta el post cuando llegan datos NUEVOS del servidor. Mientras el feed se
+    // recarga, la lista se redibuja con el objeto anterior (idéntico) y no debe pisar el
+    // estado optimista del like (antes se veía 1 → 0 → 1).
+    if (!_busy && !identical(old.post, widget.post)) _post = widget.post;
   }
 
   @override
